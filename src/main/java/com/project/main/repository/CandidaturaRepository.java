@@ -1,0 +1,115 @@
+package com.project.main.repository;
+
+import com.project.main.model.CandidaturaBean;
+import com.project.main.model.TrabalhoBean;
+import com.project.main.model.UsuarioBean;
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class CandidaturaRepository {
+
+    // Método para o trabalhador se candidatar a uma vaga (faz freela)
+    public void candidatar(CandidaturaBean candidatura) {
+        String sql = "INSERT INTO candidatura (trabalho_id, trabalhador_id, data_candidatura, status) VALUES (?, ?, ?, ?)";
+        try {
+            Connection conn = Conexao.conectar();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setLong(1, candidatura.getTrabalho().getId());
+            stmt.setLong(2, candidatura.getTrabalhador().getId());
+            stmt.setDate(3, Date.valueOf(candidatura.getDataCandidatura()));
+            stmt.setString(4, candidatura.getStatus());
+
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao criar candidatura: " + e.getMessage(), e);
+        }
+    }
+
+    // Método para o contratante ver quem se candidatou na sua vaga
+    public List<CandidaturaBean> listarPorTrabalho(Long trabalhoId) {
+        List<CandidaturaBean> candidaturas = new ArrayList<>();
+        String sql = "SELECT * FROM candidatura WHERE trabalho_id = ?";
+        try {
+            Connection conn = Conexao.conectar();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setLong(1, trabalhoId);
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {
+                CandidaturaBean c = new CandidaturaBean();
+                c.setId(rs.getLong("id"));
+                
+                if (rs.getDate("data_candidatura") != null) {
+                    c.setDataCandidatura(rs.getDate("data_candidatura").toLocalDate());
+                }
+                c.setStatus(rs.getString("status"));
+                
+                TrabalhoBean trabalho = new TrabalhoBean();
+                trabalho.setId(rs.getLong("trabalho_id"));
+                c.setTrabalho(trabalho);
+                
+                UsuarioBean trabalhador = new UsuarioBean();
+                trabalhador.setId(rs.getLong("trabalhador_id"));
+                c.setTrabalhador(trabalhador);
+                
+                candidaturas.add(c);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao listar candidaturas: " + e.getMessage(), e);
+        }
+        return candidaturas;
+    }
+
+    // Método para o trabalhador ver as vagas nas quais se candidatou
+    public List<CandidaturaBean> listarPorTrabalhador(Long trabalhadorId) {
+        List<CandidaturaBean> candidaturas = new ArrayList<>();
+        // Faz JOIN com trabalho para buscar o titulo e valor também
+        String sql = "SELECT c.*, t.titulo, t.valor, t.cidade, t.estado " +
+                     "FROM candidatura c " +
+                     "JOIN trabalho t ON c.trabalho_id = t.id " +
+                     "WHERE c.trabalhador_id = ?";
+        try {
+            Connection conn = Conexao.conectar();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setLong(1, trabalhadorId);
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {
+                CandidaturaBean c = new CandidaturaBean();
+                c.setId(rs.getLong("id"));
+                
+                if (rs.getDate("data_candidatura") != null) {
+                    c.setDataCandidatura(rs.getDate("data_candidatura").toLocalDate());
+                }
+                c.setStatus(rs.getString("status"));
+                
+                TrabalhoBean trabalho = new TrabalhoBean();
+                trabalho.setId(rs.getLong("trabalho_id"));
+                trabalho.setTitulo(rs.getString("titulo"));
+                trabalho.setValor(rs.getBigDecimal("valor"));
+                trabalho.setCidade(rs.getString("cidade"));
+                trabalho.setEstado(rs.getString("estado"));
+                c.setTrabalho(trabalho);
+                
+                UsuarioBean trabalhador = new UsuarioBean();
+                trabalhador.setId(rs.getLong("trabalhador_id"));
+                c.setTrabalhador(trabalhador);
+                
+                candidaturas.add(c);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao listar candidaturas do trabalhador: " + e.getMessage(), e);
+        }
+        return candidaturas;
+    }
+}

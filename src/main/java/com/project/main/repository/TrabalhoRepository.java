@@ -1,0 +1,170 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.project.main.repository;
+
+import com.project.main.model.TrabalhoBean;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.List;
+import org.springframework.stereotype.Repository;
+
+/**
+ *
+ * @author pedro
+ */
+@Repository
+public class TrabalhoRepository {
+
+    public void criar(TrabalhoBean trabalho) {
+        String sql = "INSERT INTO trabalho (titulo, descricao, cidade, estado, data_servico, valor, status, contratante_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        try {
+            Connection conn = Conexao.conectar();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setString(1, trabalho.getTitulo());
+            stmt.setString(2, trabalho.getDescricao());
+            stmt.setString(3, trabalho.getCidade());
+            stmt.setString(4, trabalho.getEstado());
+            stmt.setTimestamp(5, Timestamp.valueOf(trabalho.getDataServico()));
+            stmt.setBigDecimal(6, trabalho.getValor());
+            stmt.setString(7, trabalho.getStatus());
+            stmt.setLong(8, trabalho.getContratante().getId());
+
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao criar trabalho: " + e.getMessage(), e);
+        }
+    }
+
+    public List<TrabalhoBean> listar() {
+        List<TrabalhoBean> trabalhos = new ArrayList<>();
+        String sql = "SELECT * FROM trabalho";
+        try {
+            Connection conn = Conexao.conectar();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {
+                TrabalhoBean t = new TrabalhoBean();
+                t.setId(rs.getLong("id"));
+                t.setTitulo(rs.getString("titulo"));
+                t.setDescricao(rs.getString("descricao"));
+                t.setCidade(rs.getString("cidade"));
+                t.setEstado(rs.getString("estado"));
+                if (rs.getTimestamp("data_servico") != null) {
+                    t.setDataServico(rs.getTimestamp("data_servico").toLocalDateTime());
+                }
+                t.setValor(rs.getBigDecimal("valor"));
+                t.setStatus(rs.getString("status"));
+                
+                trabalhos.add(t);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao listar trabalhos: " + e.getMessage(), e);
+        }
+        return trabalhos;
+    }
+
+    public void editar(TrabalhoBean trabalho) {
+        String sql = "UPDATE trabalho SET titulo = ?, descricao = ?, cidade = ?, estado = ?, data_servico = ?, valor = ?, status = ?, contratante_id = ? WHERE id = ?";
+        try {
+            Connection conn = Conexao.conectar();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setString(1, trabalho.getTitulo());
+            stmt.setString(2, trabalho.getDescricao());
+            stmt.setString(3, trabalho.getCidade());
+            stmt.setString(4, trabalho.getEstado());
+            stmt.setTimestamp(5, Timestamp.valueOf(trabalho.getDataServico()));
+            stmt.setBigDecimal(6, trabalho.getValor());
+            stmt.setString(7, trabalho.getStatus());
+            stmt.setLong(8, trabalho.getContratante().getId());
+            stmt.setLong(9, trabalho.getId());
+
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao editar trabalho: " + e.getMessage(), e);
+        }
+    }
+
+    public TrabalhoBean buscarPorId(Long id) {
+        String sql = "SELECT * FROM trabalho WHERE id = ?";
+        try {
+            Connection conn = Conexao.conectar();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setLong(1, id);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                TrabalhoBean t = new TrabalhoBean();
+                t.setId(rs.getLong("id"));
+                t.setTitulo(rs.getString("titulo"));
+                t.setDescricao(rs.getString("descricao"));
+                t.setCidade(rs.getString("cidade"));
+                t.setEstado(rs.getString("estado"));
+                if (rs.getTimestamp("data_servico") != null) {
+                    t.setDataServico(rs.getTimestamp("data_servico").toLocalDateTime());
+                }
+                t.setValor(rs.getBigDecimal("valor"));
+                t.setStatus(rs.getString("status"));
+                return t;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao buscar trabalho: " + e.getMessage(), e);
+        }
+        return null;
+    }
+
+    public void deletar(Long id) {
+        String sql = "DELETE FROM trabalho WHERE id = ?";
+        try {
+            Connection conn = Conexao.conectar();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setLong(1, id);
+
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao deletar trabalho: " + e.getMessage(), e);
+        }
+    }
+
+    public List<TrabalhoBean> listarPorContratante(Long idContratante) {
+        List<TrabalhoBean> trabalhos = new ArrayList<>();
+        String sql = "SELECT * FROM trabalho WHERE contratante_id = ?";
+        try {
+            Connection conn = Conexao.conectar();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setLong(1, idContratante);
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {
+                TrabalhoBean t = new TrabalhoBean();
+                t.setId(rs.getLong("id"));
+                t.setTitulo(rs.getString("titulo"));
+                t.setDescricao(rs.getString("descricao"));
+                t.setCidade(rs.getString("cidade"));
+                t.setEstado(rs.getString("estado"));
+                if (rs.getTimestamp("data_servico") != null) {
+                    t.setDataServico(rs.getTimestamp("data_servico").toLocalDateTime());
+                }
+                t.setValor(rs.getBigDecimal("valor"));
+                t.setStatus(rs.getString("status"));
+                
+                trabalhos.add(t);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao listar trabalhos do contratante: " + e.getMessage(), e);
+        }
+        return trabalhos;
+    }
+}
