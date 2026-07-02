@@ -1,65 +1,51 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.project.main.service;
 
 import com.project.main.model.UserRequestBean;
 import com.project.main.model.UsuarioBean;
 import com.project.main.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatusCode;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-/**
- *
- * @author pedro
- */
+@Service
 public class UsuarioService {
-    
-    @Autowired
-    private UserRepository repository;
-    
-    @Autowired
-    private TokenService tservice;
-    
+
+    private final UserRepository repository;
+    private final TokenService tservice;
+
+    public UsuarioService(UserRepository repository, TokenService tservice) {
+        this.repository = repository;
+        this.tservice = tservice;
+    }
+
     public void register(UsuarioBean user) {
-        String mensagem = "";
-        if(user.getNome().equals("")) {
-            mensagem = "Nome nao preenchido";
-        } else if (user.getEmail().equals("")) {
-            mensagem = "Email não preenchida";
-        } else if(user.getSenha().equals("")) {
-            mensagem = "Senha não preenchida";
+        if (user.getNome() == null || user.getNome().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nome não preenchido.");
         }
-        
-        if(!mensagem.equals("")) {
-            throw new ResponseStatusException(HttpStatusCode.valueOf(400), mensagem);
+        if (user.getEmail() == null || user.getEmail().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "E-mail não preenchido.");
         }
-        
+        if (user.getSenha() == null || user.getSenha().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Senha não preenchida.");
+        }
         if (repository.emailJaExiste(user.getEmail())) {
-        throw new ResponseStatusException(HttpStatusCode.valueOf(400), "E-mail já cadastrado");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "E-mail já cadastrado.");
         }
-        
+
         repository.register(user);
     }
-    
-    public String login(UserRequestBean user){
-        String mensagem = "";
-        if(user.getEmail().equals("")) {
-            mensagem = "Email não preenchido";
-        }else if(user.getSenha().equals("")) {
-            mensagem = "Senha não preenchida";
-        }
-        
-        if(!mensagem.equals("")) {
-            throw new ResponseStatusException(HttpStatusCode.valueOf(400), mensagem);        
-        }
-        
-         UsuarioBean usuarioLogado = repository.login(user.getEmail(), user.getSenha());
 
+    public String login(UserRequestBean user) {
+        if (user.getEmail() == null || user.getEmail().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "E-mail não preenchido.");
+        }
+        if (user.getSenha() == null || user.getSenha().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Senha não preenchida.");
+        }
+
+        UsuarioBean usuarioLogado = repository.login(user.getEmail(), user.getSenha());
         if (usuarioLogado == null) {
-            throw new ResponseStatusException(HttpStatusCode.valueOf(401), "E-mail ou senha inválidos");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "E-mail ou senha inválidos.");
         }
 
         return tservice.gerarToken(usuarioLogado);

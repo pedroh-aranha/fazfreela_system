@@ -1,47 +1,28 @@
 package com.project.main.controller;
 
+import com.project.main.model.UserRequestBean;
 import com.project.main.model.UsuarioBean;
-import com.project.main.repository.UserRepository;
-import com.project.main.service.TokenService;
-import org.springframework.http.ResponseEntity;
+import com.project.main.service.UsuarioService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
 public class AuthRestController {
 
-    private final UserRepository userRepository;
-    private final TokenService tokenService;
+    private final UsuarioService usuarioService;
 
-    public AuthRestController(UserRepository userRepository, TokenService tokenService) {
-        this.userRepository = userRepository;
-        this.tokenService = tokenService;
+    public AuthRestController(UsuarioService usuarioService) {
+        this.usuarioService = usuarioService;
     }
 
     @PostMapping("/registrar")
-    public ResponseEntity<String> registrar(@RequestBody UsuarioBean user) {
-        try {
-            if (userRepository.emailJaExiste(user.getEmail())) {
-                return ResponseEntity.badRequest().body("E-mail já cadastrado.");
-            }
-            userRepository.register(user);
-            return ResponseEntity.ok("Usuário cadastrado com sucesso!");
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Erro ao cadastrar: " + e.getMessage());
-        }
+    public String registrar(@RequestBody UsuarioBean user) {
+        usuarioService.register(user);
+        return "Usuário cadastrado com sucesso!";
     }
 
     @PostMapping("/logar")
-    public ResponseEntity<String> logar(@RequestBody UsuarioBean user) {
-        try {
-            UsuarioBean encontrado = userRepository.login(user.getEmail(), user.getSenha());
-            if (encontrado == null) {
-                return ResponseEntity.status(401).body("E-mail ou senha inválidos.");
-            }
-            String token = tokenService.gerarToken(encontrado);
-            return ResponseEntity.ok(token);
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Erro ao logar: " + e.getMessage());
-        }
+    public String logar(@RequestBody UserRequestBean user) {
+        return usuarioService.login(user);
     }
 }

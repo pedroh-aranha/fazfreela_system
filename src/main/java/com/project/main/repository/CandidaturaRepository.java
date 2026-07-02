@@ -112,4 +112,59 @@ public class CandidaturaRepository {
         }
         return candidaturas;
     }
+
+    public void aprovarCandidatura(Long candidaturaId, Long trabalhoId) {
+        String sqlAprovar = "UPDATE candidatura SET status = 'APROVADO' WHERE id = ?";
+        String sqlRejeitarOutras = "UPDATE candidatura SET status = 'REJEITADO' WHERE trabalho_id = ? AND id != ?";
+        try {
+            Connection conn = Conexao.conectar();
+            
+            // Aprovar a escolhida
+            PreparedStatement stmt1 = conn.prepareStatement(sqlAprovar);
+            stmt1.setLong(1, candidaturaId);
+            stmt1.executeUpdate();
+            
+            // Rejeitar as outras
+            PreparedStatement stmt2 = conn.prepareStatement(sqlRejeitarOutras);
+            stmt2.setLong(1, trabalhoId);
+            stmt2.setLong(2, candidaturaId);
+            stmt2.executeUpdate();
+            
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao aprovar candidatura: " + e.getMessage(), e);
+        }
+    }
+
+    public UsuarioBean buscarTrabalhadorAprovado(Long trabalhoId) {
+        String sql = "SELECT trabalhador_id FROM candidatura WHERE trabalho_id = ? AND status = 'CONCLUIDO' LIMIT 1";
+        try {
+            Connection conn = Conexao.conectar();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setLong(1, trabalhoId);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                UsuarioBean trabalhador = new UsuarioBean();
+                trabalhador.setId(rs.getLong("trabalhador_id"));
+                return trabalhador;
+            }
+            return null;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao buscar trabalhador aprovado: " + e.getMessage(), e);
+        }
+    }
+
+    public void concluirCandidaturaAprovada(Long trabalhoId) {
+        String sql = "UPDATE candidatura SET status = 'CONCLUIDO' WHERE trabalho_id = ? AND status = 'APROVADO'";
+        try {
+            Connection conn = Conexao.conectar();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setLong(1, trabalhoId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao concluir candidatura: " + e.getMessage(), e);
+        }
+    }
 }

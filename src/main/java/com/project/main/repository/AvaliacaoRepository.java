@@ -26,6 +26,14 @@ public class AvaliacaoRepository {
             stmt.setLong(5, avaliacao.getAvaliado().getId());
 
             stmt.executeUpdate();
+
+            // Atualiza a nota média do usuário avaliado
+            String sqlUpdateMedia = "UPDATE usuario SET nota_media = (SELECT AVG(nota) FROM avaliacao WHERE avaliado_id = ?) WHERE id = ?";
+            PreparedStatement stmtMedia = conn.prepareStatement(sqlUpdateMedia);
+            stmtMedia.setLong(1, avaliacao.getAvaliado().getId());
+            stmtMedia.setLong(2, avaliacao.getAvaliado().getId());
+            stmtMedia.executeUpdate();
+
         } catch (SQLException e) {
             e.printStackTrace();
             throw new RuntimeException("Erro ao criar avaliação: " + e.getMessage(), e);

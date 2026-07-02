@@ -1,44 +1,80 @@
 package com.project.main.service;
 
 import com.project.main.model.CandidaturaBean;
+import com.project.main.model.TrabalhoBean;
+import com.project.main.model.UsuarioBean;
 import com.project.main.repository.CandidaturaRepository;
 import java.time.LocalDate;
 import java.util.List;
+
+import com.project.main.repository.TrabalhoRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class CandidaturaService {
 
     private CandidaturaRepository repository = new CandidaturaRepository();
+    private MatchService matchService = new MatchService();
+    private TrabalhoRepository trabalhoRepository = new TrabalhoRepository();
+    private com.project.main.repository.UserRepository userRepository = new com.project.main.repository.UserRepository();
 
-    public void candidatar(CandidaturaBean candidatura) throws Exception {
+    public void candidatar(CandidaturaBean candidatura) {
         if (candidatura.getTrabalho() == null || candidatura.getTrabalho().getId() == null) {
-            throw new Exception("É necessário informar a qual trabalho está se candidatando.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "É necessário informar a qual trabalho está se candidatando.");
         }
         if (candidatura.getTrabalhador() == null || candidatura.getTrabalhador().getId() == null) {
-            throw new Exception("O ID do trabalhador é obrigatório.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O ID do trabalhador é obrigatório.");
         }
-        
+
+        TrabalhoBean trabalho = candidatura.getTrabalho();
+        UsuarioBean trabalhador = candidatura.getTrabalhador();
+
+        if (trabalho.getContratante() != null && trabalho.getContratante().getId().equals(trabalhador.getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Voce nao pode se candidatar ao seu proprio anuncio.");
+        }
+
         // Define os valores padrões
         candidatura.setDataCandidatura(LocalDate.now());
         if (candidatura.getStatus() == null) {
             candidatura.setStatus("PENDENTE");
         }
-        
+
         repository.candidatar(candidatura);
     }
 
-    public List<CandidaturaBean> listarPorTrabalho(Long trabalhoId) throws Exception {
-        if (trabalhoId == null) {
-            throw new Exception("ID do trabalho é obrigatório para listar as candidaturas.");
+    public List<CandidaturaBean> listarPorTrabalho(Long trabalhoId) {
+        List<CandidaturaBean> candidaturas = repository.listarPorTrabalho(trabalhoId);
+        TrabalhoBean trabalhoCompleto = trabalhoRepository.buscarPorId(trabalhoId);
+        
+        for (CandidaturaBean c : candidaturas) {
+            UsuarioBean trabalhadorCompleto = userRepository.buscarPorId(c.getTrabalhador().getId());
+            c.setTrabalhador(trabalhadorCompleto);
+            
+            if (trabalhoCompleto != null && trabalhadorCompleto != null) {
+                double score = matchService.calcularScoreMatch(trabalhadorCompleto, trabalhoCompleto);
+                c.setMatchScore(score);
+            } else {
+                c.setMatchScore(0.0);
+            }
         }
-        return repository.listarPorTrabalho(trabalhoId);
+        
+        // Order by matchScore descending
+        candidaturas.sort((c1, c2) -> Double.compare(c2.getMatchScore(), c1.getMatchScore()));
+        
+        return candidaturas;
     }
 
-    public List<CandidaturaBean> listarMinhasCandidaturas(Long trabalhadorId) throws Exception {
-        if (trabalhadorId == null) {
-            throw new Exception("ID do trabalhador é obrigatório.");
-        }
+    public List<CandidaturaBean> listarMinhasCandidaturas(Long trabalhadorId) {
         return repository.listarPorTrabalhador(trabalhadorId);
+    }
+
+    public void aprovarCandidatura(Long candidaturaId, Long trabalhoId) {
+        repository.aprovarCandidatura(candidaturaId, trabalhoId);
+    }
+
+    public void concluirCandidaturaAprovada(Long trabalhoId) {
+        repository.concluirCandidaturaAprovada(trabalhoId);
     }
 }
