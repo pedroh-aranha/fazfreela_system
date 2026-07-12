@@ -54,7 +54,7 @@ public class TrabalhoRepository {
 
     public List<TrabalhoBean> listar() {
         List<TrabalhoBean> trabalhos = new ArrayList<>();
-        String sql = "SELECT * FROM trabalho";
+        String sql = "SELECT * FROM trabalho WHERE status = 'ABERTO'";
         try {
             Connection conn = Conexao.conectar();
             PreparedStatement stmt = conn.prepareStatement(sql);

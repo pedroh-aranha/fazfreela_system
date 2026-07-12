@@ -59,8 +59,10 @@ public class TrabalhoRestController {
     }
 
     @DeleteMapping("/{id}")
-    public String deletar(@PathVariable Long id) {
-        service.deletar(id);
+    public String deletar(@PathVariable Long id,
+                          @RequestHeader("Authorization") String authHeader) {
+        UsuarioBean user = tokenService.extrairClaim(authHeader.replace("Bearer ", ""));
+        service.deletar(id, user.getId());
         return "Trabalho deletado com sucesso!";
     }
 
@@ -69,5 +71,13 @@ public class TrabalhoRestController {
         service.atualizarStatus(id, "CONCLUIDO");
         candidaturaService.concluirCandidaturaAprovada(id);
         return "Trabalho concluído com sucesso!";
+    }
+
+    @PutMapping("/{id}/desistir")
+    public String desistir(@PathVariable Long id,
+                           @RequestHeader("Authorization") String authHeader) {
+        UsuarioBean user = tokenService.extrairClaim(authHeader.replace("Bearer ", ""));
+        service.desistirDoTrabalho(id, user.getId());
+        return "Desistência registrada. O trabalho voltou para o status ABERTO e novas candidaturas podem ser aprovadas.";
     }
 }

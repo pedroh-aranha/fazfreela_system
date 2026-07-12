@@ -57,4 +57,11 @@ public class CandidaturaRestController {
         trabalhoService.atualizarStatus(trabalhoId, "EM_ANDAMENTO");
         return "Candidatura aprovada com sucesso!";
     }
+
+    @DeleteMapping("/{id}")
+    public String deletar(@PathVariable Long id, @RequestHeader("Authorization") String authHeader) {
+        UsuarioBean user = tokenService.extrairClaim(authHeader.replace("Bearer ", ""));
+        service.deletar(id, user.getId());
+        return "Candidatura cancelada com sucesso!";
+    }
 }

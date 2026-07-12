@@ -34,6 +34,10 @@ public class CandidaturaService {
         if (trabalho.getContratante() != null && trabalho.getContratante().getId().equals(trabalhador.getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Voce nao pode se candidatar ao seu proprio anuncio.");
         }
+        
+        if (!"ABERTO".equals(trabalho.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Este anuncio nao esta mais recebendo candidaturas.");
+        }
 
         // Define os valores padrões
         candidatura.setDataCandidatura(LocalDate.now());
@@ -76,5 +80,22 @@ public class CandidaturaService {
 
     public void concluirCandidaturaAprovada(Long trabalhoId) {
         repository.concluirCandidaturaAprovada(trabalhoId);
+    }
+
+    public void deletar(Long id, Long userDoTokenId) {
+        CandidaturaBean candidatura = repository.buscarPorId(id);
+        if (candidatura == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Candidatura não encontrada.");
+        }
+        if (!candidatura.getTrabalhador().getId().equals(userDoTokenId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Você não tem permissão para cancelar esta candidatura.");
+        }
+        if ("APROVADO".equals(candidatura.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Você já foi aprovado neste trabalho. Para desistir, use o endpoint de desistência do trabalho.");
+        }
+        if ("CONCLUIDO".equals(candidatura.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Não é possível cancelar uma candidatura de um trabalho já concluído.");
+        }
+        repository.deletar(id);
     }
 }

@@ -31,6 +31,18 @@ public class UsuarioRestController {
         return perfil;
     }
 
+    @GetMapping("/{id}")
+    public UsuarioBean perfilPublico(@PathVariable Long id, @RequestHeader("Authorization") String authHeader) {
+        tokenService.extrairClaim(authHeader.replace("Bearer ", "")); // apenas valida o token
+        UsuarioBean perfil = userRepository.buscarPorId(id);
+        if (perfil == null) {
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Usuário não encontrado.");
+        }
+        perfil.setSenha(null);
+        return perfil;
+    }
+
     @PutMapping("/perfil")
     public String atualizarPerfil(@RequestHeader("Authorization") String authHeader,
                                   @RequestBody UsuarioBean updateReq) {
@@ -43,6 +55,8 @@ public class UsuarioRestController {
 
         perfilAtual.setCidade(updateReq.getCidade());
         perfilAtual.setEstado(updateReq.getEstado());
+        perfilAtual.setHabilidades(updateReq.getHabilidades());
+        perfilAtual.setPretensaoValorHora(updateReq.getPretensaoValorHora());
 
         userRepository.atualizarPerfil(perfilAtual);
         return "Perfil atualizado com sucesso";

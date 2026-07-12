@@ -1,6 +1,7 @@
 package com.project.main.service;
 
 import com.project.main.model.TrabalhoBean;
+import com.project.main.repository.CandidaturaRepository;
 import com.project.main.repository.TrabalhoRepository;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -12,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class TrabalhoService {
 
     private TrabalhoRepository repository = new TrabalhoRepository();
+    private CandidaturaRepository candidaturaRepository = new CandidaturaRepository();
 
     public void criar(TrabalhoBean trabalho) {
         if (trabalho.getTitulo() == null || trabalho.getTitulo().trim().isEmpty()) {
@@ -70,8 +72,16 @@ public class TrabalhoService {
         repository.editar(novo);
     }
 
-    public void deletar(Long id) {
+    public void deletar(Long id, Long userDoTokenId) {
         TrabalhoBean trabalho = buscarPorId(id);
+
+        if (!trabalho.getContratante().getId().equals(userDoTokenId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Você não tem permissão para excluir este trabalho.");
+        }
+
+        if ("EM_ANDAMENTO".equals(trabalho.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Não é possível excluir um trabalho que está em andamento. Solicite a desistência primeiro.");
+        }
 
         if (trabalho.getDataServico() != null) {
             LocalDateTime dataLimiteParaDeletar = trabalho.getDataServico().minusDays(2);
@@ -85,5 +95,23 @@ public class TrabalhoService {
 
     public void atualizarStatus(Long trabalhoId, String novoStatus) {
         repository.atualizarStatus(trabalhoId, novoStatus);
+    }
+
+    public void desistirDoTrabalho(Long trabalhoId, Long userDoTokenId) {
+        TrabalhoBean trabalho = buscarPorId(trabalhoId);
+
+        if (!"EM_ANDAMENTO".equals(trabalho.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Só é possível desistir de um trabalho que está em andamento.");
+        }
+
+        // Verifica se o usuário é o trabalhador aprovado neste trabalho
+        com.project.main.model.UsuarioBean trabalhadorAprovado = candidaturaRepository.buscarTrabalhadorAprovado(trabalhoId);
+        if (trabalhadorAprovado == null || !trabalhadorAprovado.getId().equals(userDoTokenId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Você não é o trabalhador aprovado neste trabalho.");
+        }
+
+        // Reverte a candidatura aprovada para PENDENTE e o trabalho para ABERTO
+        candidaturaRepository.reverterCandidaturaAprovada(trabalhoId);
+        repository.atualizarStatus(trabalhoId, "ABERTO");
     }
 }
