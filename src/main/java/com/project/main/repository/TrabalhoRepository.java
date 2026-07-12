@@ -22,7 +22,7 @@ import org.springframework.stereotype.Repository;
 public class TrabalhoRepository {
 
     public void criar(TrabalhoBean trabalho) {
-        String sql = "INSERT INTO trabalho (titulo, descricao, cidade, estado, data_servico, valor, status, contratante_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO trabalho (titulo, descricao, cidade, estado, data_servico, valor, horas_jornada, habilidades_exigidas, status, contratante_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try {
             Connection conn = Conexao.conectar();
             PreparedStatement stmt = conn.prepareStatement(sql);
@@ -30,10 +30,20 @@ public class TrabalhoRepository {
             stmt.setString(2, trabalho.getDescricao());
             stmt.setString(3, trabalho.getCidade());
             stmt.setString(4, trabalho.getEstado());
-            stmt.setTimestamp(5, Timestamp.valueOf(trabalho.getDataServico()));
+            if (trabalho.getDataServico() != null) {
+                stmt.setTimestamp(5, Timestamp.valueOf(trabalho.getDataServico()));
+            } else {
+                stmt.setNull(5, java.sql.Types.TIMESTAMP);
+            }
             stmt.setBigDecimal(6, trabalho.getValor());
-            stmt.setString(7, trabalho.getStatus());
-            stmt.setLong(8, trabalho.getContratante().getId());
+            if (trabalho.getHorasJornada() != null) {
+                stmt.setInt(7, trabalho.getHorasJornada());
+            } else {
+                stmt.setNull(7, java.sql.Types.INTEGER);
+            }
+            stmt.setString(8, trabalho.getHabilidadesExigidas());
+            stmt.setString(9, trabalho.getStatus());
+            stmt.setLong(10, trabalho.getContratante().getId());
 
             stmt.executeUpdate();
         } catch (SQLException e) {
@@ -44,7 +54,7 @@ public class TrabalhoRepository {
 
     public List<TrabalhoBean> listar() {
         List<TrabalhoBean> trabalhos = new ArrayList<>();
-        String sql = "SELECT * FROM trabalho";
+        String sql = "SELECT * FROM trabalho WHERE status = 'ABERTO'";
         try {
             Connection conn = Conexao.conectar();
             PreparedStatement stmt = conn.prepareStatement(sql);
@@ -62,6 +72,13 @@ public class TrabalhoRepository {
                 }
                 t.setValor(rs.getBigDecimal("valor"));
                 t.setStatus(rs.getString("status"));
+                int horas = rs.getInt("horas_jornada");
+                if (!rs.wasNull()) t.setHorasJornada(horas);
+                t.setHabilidadesExigidas(rs.getString("habilidades_exigidas"));
+                
+                com.project.main.model.UsuarioBean contratante = new com.project.main.model.UsuarioBean();
+                contratante.setId(rs.getLong("contratante_id"));
+                t.setContratante(contratante);
                 
                 trabalhos.add(t);
             }
@@ -73,7 +90,7 @@ public class TrabalhoRepository {
     }
 
     public void editar(TrabalhoBean trabalho) {
-        String sql = "UPDATE trabalho SET titulo = ?, descricao = ?, cidade = ?, estado = ?, data_servico = ?, valor = ?, status = ?, contratante_id = ? WHERE id = ?";
+        String sql = "UPDATE trabalho SET titulo = ?, descricao = ?, cidade = ?, estado = ?, data_servico = ?, valor = ?, horas_jornada = ?, habilidades_exigidas = ?, status = ?, contratante_id = ? WHERE id = ?";
         try {
             Connection conn = Conexao.conectar();
             PreparedStatement stmt = conn.prepareStatement(sql);
@@ -81,11 +98,21 @@ public class TrabalhoRepository {
             stmt.setString(2, trabalho.getDescricao());
             stmt.setString(3, trabalho.getCidade());
             stmt.setString(4, trabalho.getEstado());
-            stmt.setTimestamp(5, Timestamp.valueOf(trabalho.getDataServico()));
+            if (trabalho.getDataServico() != null) {
+                stmt.setTimestamp(5, Timestamp.valueOf(trabalho.getDataServico()));
+            } else {
+                stmt.setNull(5, java.sql.Types.TIMESTAMP);
+            }
             stmt.setBigDecimal(6, trabalho.getValor());
-            stmt.setString(7, trabalho.getStatus());
-            stmt.setLong(8, trabalho.getContratante().getId());
-            stmt.setLong(9, trabalho.getId());
+            if (trabalho.getHorasJornada() != null) {
+                stmt.setInt(7, trabalho.getHorasJornada());
+            } else {
+                stmt.setNull(7, java.sql.Types.INTEGER);
+            }
+            stmt.setString(8, trabalho.getHabilidadesExigidas());
+            stmt.setString(9, trabalho.getStatus());
+            stmt.setLong(10, trabalho.getContratante().getId());
+            stmt.setLong(11, trabalho.getId());
 
             stmt.executeUpdate();
         } catch (SQLException e) {
@@ -114,6 +141,14 @@ public class TrabalhoRepository {
                 }
                 t.setValor(rs.getBigDecimal("valor"));
                 t.setStatus(rs.getString("status"));
+                int horas = rs.getInt("horas_jornada");
+                if (!rs.wasNull()) t.setHorasJornada(horas);
+                t.setHabilidadesExigidas(rs.getString("habilidades_exigidas"));
+                
+                com.project.main.model.UsuarioBean contratante = new com.project.main.model.UsuarioBean();
+                contratante.setId(rs.getLong("contratante_id"));
+                t.setContratante(contratante);
+                
                 return t;
             }
         } catch (SQLException e) {
@@ -158,6 +193,13 @@ public class TrabalhoRepository {
                 }
                 t.setValor(rs.getBigDecimal("valor"));
                 t.setStatus(rs.getString("status"));
+                int horas = rs.getInt("horas_jornada");
+                if (!rs.wasNull()) t.setHorasJornada(horas);
+                t.setHabilidadesExigidas(rs.getString("habilidades_exigidas"));
+                
+                com.project.main.model.UsuarioBean contratante = new com.project.main.model.UsuarioBean();
+                contratante.setId(rs.getLong("contratante_id"));
+                t.setContratante(contratante);
                 
                 trabalhos.add(t);
             }
@@ -166,5 +208,19 @@ public class TrabalhoRepository {
             throw new RuntimeException("Erro ao listar trabalhos do contratante: " + e.getMessage(), e);
         }
         return trabalhos;
+    }
+
+    public void atualizarStatus(Long trabalhoId, String status) {
+        String sql = "UPDATE trabalho SET status = ? WHERE id = ?";
+        try {
+            Connection conn = Conexao.conectar();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setString(1, status);
+            stmt.setLong(2, trabalhoId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao atualizar status do trabalho: " + e.getMessage(), e);
+        }
     }
 }

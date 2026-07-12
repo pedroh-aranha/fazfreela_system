@@ -96,6 +96,8 @@ CREATE TABLE `trabalho` (
   `estado` varchar(2) DEFAULT NULL,
   `data_servico` timestamp NULL DEFAULT NULL,
   `valor` decimal(10,2) DEFAULT NULL,
+  `horas_jornada` int(11) NOT NULL,
+  `habilidades_exigidas` varchar(255) NOT NULL,
   `status` varchar(20) DEFAULT 'ABERTO',
   `contratante_id` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`),
@@ -110,7 +112,7 @@ CREATE TABLE `trabalho` (
 
 LOCK TABLES `trabalho` WRITE;
 /*!40000 ALTER TABLE `trabalho` DISABLE KEYS */;
-INSERT INTO `trabalho` VALUES (1,'Montagem de guarda-roupa','Preciso montar um guarda-roupa de casal comprado em loja de móveis. Manual em mãos, ferramentas eu forneço.','Londrina','PR','2026-07-05 12:00:00',120.00,'ABERTO',1),(2,'Pintura de quarto infantil','Pintar um quarto de aproximadamente 12m². Tinta já comprada, cor azul claro.','Londrina','PR','2026-07-10 11:00:00',350.00,'ABERTO',1),(3,'Instalação de chuveiro elétrico','Troca de chuveiro elétrico que parou de funcionar. Tenho o produto novo, só falta instalar.','Curitiba','PR','2026-07-02 17:00:00',90.00,'ABERTO',2),(4,'Limpeza pós-obra','Apartamento de 2 quartos recém reformado, precisa de limpeza pesada antes da mudança.','Curitiba','PR','2026-07-08 10:30:00',280.00,'ABERTO',2),(5,'Aulas particulares de matemática','Aulas de reforço para aluno do 9º ano, 2x por semana durante um mês.','São Paulo','SP','2026-07-01 19:00:00',60.00,'ABERTO',3),(6,'Conserto de vazamento na cozinha','Vazamento embaixo da pia da cozinha, parece ser na conexão do sifão.','São Paulo','SP','2026-06-29 13:00:00',150.00,'CONCLUIDO',3),(7,'Montagem de móveis de escritório','Mesa, cadeira e estante para home office, tudo ainda na caixa.','São Paulo','SP','2026-07-12 16:00:00',200.00,'ABERTO',3),(8,'Jardinagem e poda de árvores','Poda de 3 árvores no quintal e limpeza geral do jardim.','Londrina','PR','2026-07-15 11:00:00',180.00,'ABERTO',1);
+INSERT INTO `trabalho` VALUES (1,'Montagem de guarda-roupa','Preciso montar um guarda-roupa de casal comprado em loja de móveis. Manual em mãos, ferramentas eu forneço.','Londrina','PR','2026-07-05 12:00:00',120.00,4,'montagem,moveis','ABERTO',1),(2,'Pintura de quarto infantil','Pintar um quarto de aproximadamente 12m². Tinta já comprada, cor azul claro.','Londrina','PR','2026-07-10 11:00:00',350.00,8,'pintura','ABERTO',1),(3,'Instalação de chuveiro elétrico','Troca de chuveiro elétrico que parou de funcionar. Tenho o produto novo, só falta instalar.','Curitiba','PR','2026-07-02 17:00:00',90.00,2,'eletrica,encanamento','ABERTO',2),(4,'Limpeza pós-obra','Apartamento de 2 quartos recém reformado, precisa de limpeza pesada antes da mudança.','Curitiba','PR','2026-07-08 10:30:00',280.00,8,'limpeza','ABERTO',2),(5,'Aulas particulares de matemática','Aulas de reforço para aluno do 9º ano, 2x por semana durante um mês.','São Paulo','SP','2026-07-01 19:00:00',60.00,2,'aulas,matematica','ABERTO',3),(6,'Conserto de vazamento na cozinha','Vazamento embaixo da pia da cozinha, parece ser na conexão do sifão.','São Paulo','SP','2026-06-29 13:00:00',150.00,3,'encanamento','CONCLUIDO',3),(7,'Montagem de móveis de escritório','Mesa, cadeira e estante para home office, tudo ainda na caixa.','São Paulo','SP','2026-07-12 16:00:00',200.00,4,'montagem,moveis','ABERTO',3),(8,'Jardinagem e poda de árvores','Poda de 3 árvores no quintal e limpeza geral do jardim.','Londrina','PR','2026-07-15 11:00:00',180.00,6,'jardinagem','ABERTO',1);
 /*!40000 ALTER TABLE `trabalho` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -129,6 +131,8 @@ CREATE TABLE `usuario` (
   `cidade` varchar(100) DEFAULT NULL,
   `estado` varchar(2) DEFAULT NULL,
   `nota_media` decimal(3,2) DEFAULT 0.00,
+  `habilidades` varchar(255) DEFAULT NULL,
+  `pretensao_valor_hora` decimal(10,2) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`)
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -140,7 +144,7 @@ CREATE TABLE `usuario` (
 
 LOCK TABLES `usuario` WRITE;
 /*!40000 ALTER TABLE `usuario` DISABLE KEYS */;
-INSERT INTO `usuario` VALUES (1,'pedro','ps@gmail.com','@teste123','Londrina','PA',0.00),(2,'Marcos Aurélio Santos','marcos.santos@email.com','senha123','Londrina','PR',4.80),(3,'Juliana Pereira Costa','juliana.costa@email.com','senha123','Curitiba','PR',4.50),(4,'Ricardo Almeida Souza','ricardo.souza@email.com','senha123','São Paulo','SP',4.90);
+INSERT INTO `usuario` VALUES (1,'pedro','ps@gmail.com','@teste123','Londrina','PA',0.00,'java,backend',40.00),(2,'Marcos Aurélio Santos','marcos.santos@email.com','senha123','Londrina','PR',4.80,'pintura,encanamento,montagem',35.00),(3,'Juliana Pereira Costa','juliana.costa@email.com','senha123','Curitiba','PR',4.50,'eletrica,encanamento,limpeza',45.00),(4,'Ricardo Almeida Souza','ricardo.souza@email.com','senha123','São Paulo','SP',4.90,'aulas,matematica,fisica',50.00);
 /*!40000 ALTER TABLE `usuario` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

@@ -33,6 +33,35 @@ public class CandidaturaRepository {
         }
     }
 
+    public CandidaturaBean buscarPorId(Long id) {
+        String sql = "SELECT * FROM candidatura WHERE id = ?";
+        try {
+            Connection conn = Conexao.conectar();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setLong(1, id);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                CandidaturaBean c = new CandidaturaBean();
+                c.setId(rs.getLong("id"));
+                c.setStatus(rs.getString("status"));
+                if (rs.getDate("data_candidatura") != null) {
+                    c.setDataCandidatura(rs.getDate("data_candidatura").toLocalDate());
+                }
+                TrabalhoBean trabalho = new TrabalhoBean();
+                trabalho.setId(rs.getLong("trabalho_id"));
+                c.setTrabalho(trabalho);
+                UsuarioBean trabalhador = new UsuarioBean();
+                trabalhador.setId(rs.getLong("trabalhador_id"));
+                c.setTrabalhador(trabalhador);
+                return c;
+            }
+            return null;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao buscar candidatura: " + e.getMessage(), e);
+        }
+    }
+
     // Método para o contratante ver quem se candidatou na sua vaga
     public List<CandidaturaBean> listarPorTrabalho(Long trabalhoId) {
         List<CandidaturaBean> candidaturas = new ArrayList<>();
@@ -111,5 +140,85 @@ public class CandidaturaRepository {
             throw new RuntimeException("Erro ao listar candidaturas do trabalhador: " + e.getMessage(), e);
         }
         return candidaturas;
+    }
+
+    public void aprovarCandidatura(Long candidaturaId, Long trabalhoId) {
+        String sqlAprovar = "UPDATE candidatura SET status = 'APROVADO' WHERE id = ?";
+        String sqlRejeitarOutras = "UPDATE candidatura SET status = 'REJEITADO' WHERE trabalho_id = ? AND id != ?";
+        try {
+            Connection conn = Conexao.conectar();
+            
+            // Aprovar a escolhida
+            PreparedStatement stmt1 = conn.prepareStatement(sqlAprovar);
+            stmt1.setLong(1, candidaturaId);
+            stmt1.executeUpdate();
+            
+            // Rejeitar as outras
+            PreparedStatement stmt2 = conn.prepareStatement(sqlRejeitarOutras);
+            stmt2.setLong(1, trabalhoId);
+            stmt2.setLong(2, candidaturaId);
+            stmt2.executeUpdate();
+            
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao aprovar candidatura: " + e.getMessage(), e);
+        }
+    }
+
+    public UsuarioBean buscarTrabalhadorAprovado(Long trabalhoId) {
+        String sql = "SELECT trabalhador_id FROM candidatura WHERE trabalho_id = ? AND status = 'APROVADO' LIMIT 1";
+        try {
+            Connection conn = Conexao.conectar();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setLong(1, trabalhoId);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                UsuarioBean trabalhador = new UsuarioBean();
+                trabalhador.setId(rs.getLong("trabalhador_id"));
+                return trabalhador;
+            }
+            return null;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao buscar trabalhador aprovado: " + e.getMessage(), e);
+        }
+    }
+
+    public void concluirCandidaturaAprovada(Long trabalhoId) {
+        String sql = "UPDATE candidatura SET status = 'CONCLUIDO' WHERE trabalho_id = ? AND status = 'APROVADO'";
+        try {
+            Connection conn = Conexao.conectar();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setLong(1, trabalhoId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao concluir candidatura: " + e.getMessage(), e);
+        }
+    }
+    public void deletar(Long id) {
+        String sql = "DELETE FROM candidatura WHERE id = ?";
+        try {
+            Connection conn = Conexao.conectar();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setLong(1, id);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao deletar candidatura: " + e.getMessage(), e);
+        }
+    }
+
+    public void reverterCandidaturaAprovada(Long trabalhoId) {
+        String sql = "UPDATE candidatura SET status = 'PENDENTE' WHERE trabalho_id = ? AND status = 'APROVADO'";
+        try {
+            Connection conn = Conexao.conectar();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setLong(1, trabalhoId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao reverter candidatura: " + e.getMessage(), e);
+        }
     }
 }

@@ -22,12 +22,14 @@ public class UserRepository {
         try {
             Connection conn = Conexao.conectar();
             PreparedStatement stmt = conn.prepareStatement(
-                    "insert into usuario (nome, email, senha, cidade, estado) values (?,?,?,?,?)");
+                    "insert into usuario (nome, email, senha, cidade, estado, habilidades, pretensao_valor_hora) values (?,?,?,?,?,?,?)");
             stmt.setString(1, user.getNome());
             stmt.setString(2, user.getEmail());
             stmt.setString(3, user.getSenha());
             stmt.setString(4, user.getCidade());
             stmt.setString(5, user.getEstado());
+            stmt.setString(6, user.getHabilidades());
+            stmt.setBigDecimal(7, user.getPretensaoValorHora());
 
             int linhasAfetadas = stmt.executeUpdate();
             if (linhasAfetadas == 0) {
@@ -55,6 +57,8 @@ public class UserRepository {
                 user.setNome(rs.getString("nome"));
                 user.setEmail(rs.getString("email"));
                 user.setSenha(rs.getString("senha"));
+                user.setHabilidades(rs.getString("habilidades"));
+                user.setPretensaoValorHora(rs.getBigDecimal("pretensao_valor_hora"));
                 
                 return user;
             }
@@ -98,6 +102,8 @@ public class UserRepository {
                 user.setCidade(rs.getString("cidade"));
                 user.setEstado(rs.getString("estado"));
                 user.setNotaMedia(rs.getDouble("nota_media"));
+                user.setHabilidades(rs.getString("habilidades"));
+                user.setPretensaoValorHora(rs.getBigDecimal("pretensao_valor_hora"));
                 return user;
             }
             return null;
@@ -111,11 +117,13 @@ public class UserRepository {
         try {
             Connection conn = Conexao.conectar();
             PreparedStatement stmt = conn.prepareStatement(
-                    "update usuario set cidade = ?, estado = ? where id = ?"
+                    "update usuario set cidade = ?, estado = ?, habilidades = ?, pretensao_valor_hora = ? where id = ?"
             );
             stmt.setString(1, user.getCidade());
             stmt.setString(2, user.getEstado());
-            stmt.setLong(3, user.getId());
+            stmt.setString(3, user.getHabilidades());
+            stmt.setBigDecimal(4, user.getPretensaoValorHora());
+            stmt.setLong(5, user.getId());
 
             stmt.executeUpdate();
         } catch (SQLException e) {
