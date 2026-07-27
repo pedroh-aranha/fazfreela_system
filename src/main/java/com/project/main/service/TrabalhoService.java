@@ -14,6 +14,36 @@ public class TrabalhoService {
 
     private TrabalhoRepository repository = new TrabalhoRepository();
     private CandidaturaRepository candidaturaRepository = new CandidaturaRepository();
+    private com.project.main.repository.UserRepository userRepository = new com.project.main.repository.UserRepository();
+
+    private void validarAnomalias(TrabalhoBean trabalho) {
+        // 1. Escopo Genérico
+        if (trabalho.getTitulo() == null || trabalho.getTitulo().trim().length() < 10) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Detecção de Anomalia: O título é muito genérico. Forneça pelo menos 10 caracteres.");
+        }
+        if (trabalho.getDescricao() == null || trabalho.getDescricao().trim().length() < 30) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Detecção de Anomalia: O escopo do anúncio é muito genérico. Forneça uma descrição mais detalhada (mínimo 30 caracteres).");
+        }
+
+        // 2. Desvio Orçamentário Extremo
+        if (trabalho.getValor() != null && trabalho.getHorasJornada() != null && trabalho.getHorasJornada() > 0) {
+            double valorHora = trabalho.getValor().doubleValue() / trabalho.getHorasJornada();
+            if (valorHora < 5.0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Detecção de Anomalia: O orçamento proposto é irreal para a quantidade de horas (menor que R$ 5/h). Risco de fraude ou exploração.");
+            }
+            if (valorHora > 1000.0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Detecção de Anomalia: O orçamento excede os limites de segurança da plataforma (maior que R$ 1000/h). Risco orçamentário extremo.");
+            }
+        }
+
+        // 3. Cliente Suspeito
+        if (trabalho.getContratante() != null && trabalho.getContratante().getId() != null) {
+            com.project.main.model.UsuarioBean contratante = userRepository.buscarPorId(trabalho.getContratante().getId());
+            if (contratante != null && contratante.getNotaMedia() != null && contratante.getNotaMedia() > 0 && contratante.getNotaMedia() < 2.0) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Detecção de Anomalia: Conta restrita por baixa reputação (nota inferior a 2.0). Não é possível publicar novos anúncios.");
+            }
+        }
+    }
 
     public void criar(TrabalhoBean trabalho) {
         if (trabalho.getTitulo() == null || trabalho.getTitulo().trim().isEmpty()) {
@@ -35,6 +65,7 @@ public class TrabalhoService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "As habilidades exigidas para a vaga são obrigatórias.");
         }
 
+        validarAnomalias(trabalho);
         repository.criar(trabalho);
     }
 
@@ -69,6 +100,7 @@ public class TrabalhoService {
 
         novo.setId(id);
         novo.setContratante(existente.getContratante());
+        validarAnomalias(novo);
         repository.editar(novo);
     }
 
