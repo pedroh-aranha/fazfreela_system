@@ -102,7 +102,7 @@ public class CandidaturaRepository {
     public List<CandidaturaBean> listarPorTrabalhador(Long trabalhadorId) {
         List<CandidaturaBean> candidaturas = new ArrayList<>();
         // Faz JOIN com trabalho para buscar o titulo e valor também
-        String sql = "SELECT c.*, t.titulo, t.valor, t.cidade, t.estado " +
+        String sql = "SELECT c.*, t.titulo, t.valor, t.cidade, t.estado, t.endereco " +
                      "FROM candidatura c " +
                      "JOIN trabalho t ON c.trabalho_id = t.id " +
                      "WHERE c.trabalhador_id = ?";
@@ -127,6 +127,7 @@ public class CandidaturaRepository {
                 trabalho.setValor(rs.getBigDecimal("valor"));
                 trabalho.setCidade(rs.getString("cidade"));
                 trabalho.setEstado(rs.getString("estado"));
+                trabalho.setEndereco(rs.getString("endereco"));
                 c.setTrabalho(trabalho);
                 
                 UsuarioBean trabalhador = new UsuarioBean();
@@ -166,7 +167,7 @@ public class CandidaturaRepository {
     }
 
     public UsuarioBean buscarTrabalhadorAprovado(Long trabalhoId) {
-        String sql = "SELECT trabalhador_id FROM candidatura WHERE trabalho_id = ? AND status = 'APROVADO' LIMIT 1";
+        String sql = "SELECT trabalhador_id FROM candidatura WHERE trabalho_id = ? AND status IN ('APROVADO', 'CONCLUIDO') LIMIT 1";
         try {
             Connection conn = Conexao.conectar();
             PreparedStatement stmt = conn.prepareStatement(sql);
@@ -219,6 +220,27 @@ public class CandidaturaRepository {
         } catch (SQLException e) {
             e.printStackTrace();
             throw new RuntimeException("Erro ao reverter candidatura: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Conta quantos trabalhos o freelancer já concluiu na plataforma.
+     * Usado pelo MatchService para calcular o score de Histórico com dados reais.
+     */
+    public int contarProjetosConcluidos(Long trabalhadorId) {
+        String sql = "SELECT COUNT(*) FROM candidatura WHERE trabalhador_id = ? AND status = 'CONCLUIDO'";
+        try {
+            Connection conn = Conexao.conectar();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setLong(1, trabalhadorId);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+            return 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao contar projetos concluídos: " + e.getMessage(), e);
         }
     }
 }

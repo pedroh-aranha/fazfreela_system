@@ -116,9 +116,13 @@ public class TrabalhoService {
         }
 
         if (trabalho.getDataServico() != null) {
-            LocalDateTime dataLimiteParaDeletar = trabalho.getDataServico().minusDays(2);
-            if (LocalDateTime.now().isAfter(dataLimiteParaDeletar)) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O serviço só pode ser deletado com pelo menos 2 dias de antecedência.");
+            LocalDateTime agora = LocalDateTime.now();
+            // Só bloqueia se o serviço ainda não aconteceu e falta menos de 2 dias
+            if (agora.isBefore(trabalho.getDataServico())) {
+                LocalDateTime dataLimiteParaDeletar = trabalho.getDataServico().minusDays(2);
+                if (agora.isAfter(dataLimiteParaDeletar)) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O serviço só pode ser deletado com pelo menos 2 dias de antecedência.");
+                }
             }
         }
 
