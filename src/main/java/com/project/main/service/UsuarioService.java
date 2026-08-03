@@ -22,8 +22,14 @@ public class UsuarioService {
         if (user.getNome() == null || user.getNome().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nome não preenchido.");
         }
+        if (user.getNome().matches(".*\\d.*")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nome não pode conter números.");
+        }
         if (user.getEmail() == null || user.getEmail().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "E-mail não preenchido.");
+        }
+        if (!user.getEmail().matches("^[\\w.+\\-]+@[\\w\\-]+\\.[a-zA-Z]{2,}$")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "E-mail inválido.");
         }
         if (user.getSenha() == null || user.getSenha().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Senha não preenchida.");
