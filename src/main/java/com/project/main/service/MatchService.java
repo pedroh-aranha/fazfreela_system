@@ -16,14 +16,14 @@ public class MatchService {
 
     /**
      * Calcula a pontuação de afinidade (0 a 100) entre um freelancer e uma vaga.
-     * Fórmula do TCC: Score_Match = (Skills * 0.35) + (Orçamento * 0.25) + (Histórico * 0.20) + (Reputação * 0.10) + (Disponibilidade * 0.10)
+     * Fórmula do TCC: Score_Match = (Skills * 0.30) + (Orçamento * 0.20) + (Histórico * 0.20) + (Reputação * 0.10) + (Disponibilidade * 0.10) + (Localização * 0.10)
      */
     public double calcularScoreMatch(UsuarioBean freelancer, TrabalhoBean vaga) {
 
-        // 1. Skills (35% do peso)
+        // 1. Skills (30% do peso)
         double scoreSkills = calcularScoreSkills(freelancer.getHabilidades(), vaga.getHabilidadesExigidas());
 
-        // 2. Orçamento (25% do peso)
+        // 2. Orçamento (20% do peso)
         double scoreOrcamento = calcularScoreOrcamento(freelancer.getPretensaoValorHora(), vaga.getValor(), vaga.getHorasJornada());
 
         // 3. Histórico (20% do peso)
@@ -38,12 +38,16 @@ public class MatchService {
         // Assumido 100 pts: quem se candidatou declara ter disponibilidade.
         double scoreDisponibilidade = 100.0;
 
+        // 6. Localização (10% do peso)
+        double scoreLocalizacao = calcularScoreLocalizacao(freelancer.getCidade(), freelancer.getEstado(), vaga.getCidade(), vaga.getEstado());
+
         // Aplicação da Fórmula (Pesos)
-        double scoreFinal = (scoreSkills * 0.35)
-                          + (scoreOrcamento * 0.25)
+        double scoreFinal = (scoreSkills * 0.30)
+                          + (scoreOrcamento * 0.20)
                           + (scoreHistorico * 0.20)
                           + (scoreReputacao * 0.10)
-                          + (scoreDisponibilidade * 0.10);
+                          + (scoreDisponibilidade * 0.10)
+                          + (scoreLocalizacao * 0.10);
 
         // Arredonda para 2 casas decimais
         return Math.round(scoreFinal * 100.0) / 100.0;
@@ -100,5 +104,25 @@ public class MatchService {
         }
         // Nota é de 0 a 5. Multiplicar por 20 transforma em 0 a 100.
         return notaMedia * 20.0;
+    }
+
+    private double calcularScoreLocalizacao(String freelaCidade, String freelaEstado, String vagaCidade, String vagaEstado) {
+        // Se a vaga ou freelancer não tiverem localização (ex: vaga 100% remota sem cidade definida), damos 100%
+        if (vagaCidade == null || vagaEstado == null || vagaCidade.trim().isEmpty() || vagaEstado.trim().isEmpty()) {
+            return 100.0;
+        }
+        if (freelaCidade == null || freelaEstado == null || freelaCidade.trim().isEmpty() || freelaEstado.trim().isEmpty()) {
+            return 50.0; // Meio termo se o freelancer não informou
+        }
+
+        boolean mesmoEstado = freelaEstado.equalsIgnoreCase(vagaEstado);
+        boolean mesmaCidade = freelaCidade.equalsIgnoreCase(vagaCidade);
+
+        if (mesmoEstado && mesmaCidade) {
+            return 100.0;
+        } else if (mesmoEstado) {
+            return 50.0;
+        }
+        return 0.0;
     }
 }

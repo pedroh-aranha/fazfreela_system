@@ -22,7 +22,7 @@ import org.springframework.stereotype.Repository;
 public class TrabalhoRepository {
 
     public void criar(TrabalhoBean trabalho) {
-        String sql = "INSERT INTO trabalho (titulo, descricao, cidade, estado, data_servico, valor, horas_jornada, habilidades_exigidas, status, contratante_id, endereco) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO trabalho (titulo, descricao, cidade, estado, data_servico, valor, horas_jornada, habilidades_exigidas, status, contratante_id, endereco, modalidade) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try {
             Connection conn = Conexao.conectar();
             PreparedStatement stmt = conn.prepareStatement(sql);
@@ -45,6 +45,7 @@ public class TrabalhoRepository {
             stmt.setString(9, trabalho.getStatus());
             stmt.setLong(10, trabalho.getContratante().getId());
             stmt.setString(11, trabalho.getEndereco());
+            stmt.setString(12, trabalho.getModalidade());
 
             stmt.executeUpdate();
         } catch (SQLException e) {
@@ -77,6 +78,7 @@ public class TrabalhoRepository {
                 int horas = rs.getInt("horas_jornada");
                 if (!rs.wasNull()) t.setHorasJornada(horas);
                 t.setHabilidadesExigidas(rs.getString("habilidades_exigidas"));
+                t.setModalidade(rs.getString("modalidade"));
                 
                 com.project.main.model.UsuarioBean contratante = new com.project.main.model.UsuarioBean();
                 contratante.setId(rs.getLong("contratante_id"));
@@ -92,7 +94,7 @@ public class TrabalhoRepository {
     }
 
     public void editar(TrabalhoBean trabalho) {
-        String sql = "UPDATE trabalho SET titulo = ?, descricao = ?, cidade = ?, estado = ?, data_servico = ?, valor = ?, horas_jornada = ?, habilidades_exigidas = ?, status = ?, contratante_id = ?, endereco = ? WHERE id = ?";
+        String sql = "UPDATE trabalho SET titulo = ?, descricao = ?, cidade = ?, estado = ?, data_servico = ?, valor = ?, horas_jornada = ?, habilidades_exigidas = ?, status = ?, contratante_id = ?, endereco = ?, modalidade = ? WHERE id = ?";
         try {
             Connection conn = Conexao.conectar();
             PreparedStatement stmt = conn.prepareStatement(sql);
@@ -115,7 +117,8 @@ public class TrabalhoRepository {
             stmt.setString(9, trabalho.getStatus());
             stmt.setLong(10, trabalho.getContratante().getId());
             stmt.setString(11, trabalho.getEndereco());
-            stmt.setLong(12, trabalho.getId());
+            stmt.setString(12, trabalho.getModalidade());
+            stmt.setLong(13, trabalho.getId());
 
             stmt.executeUpdate();
         } catch (SQLException e) {
@@ -148,6 +151,7 @@ public class TrabalhoRepository {
                 int horas = rs.getInt("horas_jornada");
                 if (!rs.wasNull()) t.setHorasJornada(horas);
                 t.setHabilidadesExigidas(rs.getString("habilidades_exigidas"));
+                t.setModalidade(rs.getString("modalidade"));
                 
                 com.project.main.model.UsuarioBean contratante = new com.project.main.model.UsuarioBean();
                 contratante.setId(rs.getLong("contratante_id"));
@@ -201,6 +205,7 @@ public class TrabalhoRepository {
                 int horas = rs.getInt("horas_jornada");
                 if (!rs.wasNull()) t.setHorasJornada(horas);
                 t.setHabilidadesExigidas(rs.getString("habilidades_exigidas"));
+                t.setModalidade(rs.getString("modalidade"));
                 
                 com.project.main.model.UsuarioBean contratante = new com.project.main.model.UsuarioBean();
                 contratante.setId(rs.getLong("contratante_id"));

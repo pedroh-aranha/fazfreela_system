@@ -61,9 +61,7 @@ public class TrabalhoService {
         if (trabalho.getHorasJornada() == null || trabalho.getHorasJornada() <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A quantidade de horas da jornada é obrigatória e deve ser maior que zero.");
         }
-        if (trabalho.getHabilidadesExigidas() == null || trabalho.getHabilidadesExigidas().trim().isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "As habilidades exigidas para a vaga são obrigatórias.");
-        }
+
 
         validarAnomalias(trabalho);
         repository.criar(trabalho);
@@ -89,9 +87,7 @@ public class TrabalhoService {
         if (novo.getHorasJornada() == null || novo.getHorasJornada() <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A quantidade de horas da jornada é obrigatória e deve ser maior que zero.");
         }
-        if (novo.getHabilidadesExigidas() == null || novo.getHabilidadesExigidas().trim().isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "As habilidades exigidas para a vaga são obrigatórias.");
-        }
+
 
         TrabalhoBean existente = buscarPorId(id);
         if (!existente.getContratante().getId().equals(userDoTokenId)) {
