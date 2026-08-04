@@ -21,6 +21,7 @@ public class TrabalhoBean {
     private String habilidadesExigidas;
     private String status = "ABERTO";
     private UsuarioBean contratante;
+    private String modalidade = "PRESENCIAL";
 
     public TrabalhoBean() {
     }
@@ -131,5 +132,13 @@ public class TrabalhoBean {
 
     public void setEndereco(String endereco) {
         this.endereco = endereco;
+    }
+
+    public String getModalidade() {
+        return modalidade;
+    }
+
+    public void setModalidade(String modalidade) {
+        this.modalidade = modalidade;
     }
 }

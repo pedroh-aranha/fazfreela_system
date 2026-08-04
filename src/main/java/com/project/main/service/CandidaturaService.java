@@ -39,6 +39,10 @@ public class CandidaturaService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Este anuncio nao esta mais recebendo candidaturas.");
         }
 
+        if (repository.existeCandidatura(trabalho.getId(), trabalhador.getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Você já se candidatou a este serviço.");
+        }
+
         // Define os valores padrões
         candidatura.setDataCandidatura(LocalDate.now());
         if (candidatura.getStatus() == null) {
@@ -95,6 +99,9 @@ public class CandidaturaService {
         }
         if ("CONCLUIDO".equals(candidatura.getStatus())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Não é possível cancelar uma candidatura de um trabalho já concluído.");
+        }
+        if ("REJEITADO".equals(candidatura.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Esta candidatura já foi rejeitada.");
         }
         repository.deletar(id);
     }

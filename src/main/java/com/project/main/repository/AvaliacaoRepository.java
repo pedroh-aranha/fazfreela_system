@@ -42,7 +42,12 @@ public class AvaliacaoRepository {
 
     public List<AvaliacaoBean> listarPorAvaliado(Long avaliadoId) {
         List<AvaliacaoBean> avaliacoes = new ArrayList<>();
-        String sql = "SELECT * FROM avaliacao WHERE avaliado_id = ?";
+        String sql = "SELECT a.id, a.nota, a.comentario, a.trabalho_id, a.avaliador_id, a.avaliado_id, "
+                   + "u.nome AS avaliador_nome, t.titulo AS trabalho_titulo "
+                   + "FROM avaliacao a "
+                   + "INNER JOIN usuario u ON a.avaliador_id = u.id "
+                   + "INNER JOIN trabalho t ON a.trabalho_id = t.id "
+                   + "WHERE a.avaliado_id = ?";
         try {
             Connection conn = Conexao.conectar();
             PreparedStatement stmt = conn.prepareStatement(sql);
@@ -50,24 +55,26 @@ public class AvaliacaoRepository {
             ResultSet rs = stmt.executeQuery();
 
             while (rs.next()) {
-                AvaliacaoBean a = new AvaliacaoBean();
-                a.setId(rs.getLong("id"));
-                a.setNota(rs.getInt("nota"));
-                a.setComentario(rs.getString("comentario"));
+                AvaliacaoBean avaliacao = new AvaliacaoBean();
+                avaliacao.setId(rs.getLong("id"));
+                avaliacao.setNota(rs.getInt("nota"));
+                avaliacao.setComentario(rs.getString("comentario"));
                 
                 TrabalhoBean trabalho = new TrabalhoBean();
                 trabalho.setId(rs.getLong("trabalho_id"));
-                a.setTrabalho(trabalho);
+                trabalho.setTitulo(rs.getString("trabalho_titulo"));
+                avaliacao.setTrabalho(trabalho);
                 
                 UsuarioBean avaliador = new UsuarioBean();
                 avaliador.setId(rs.getLong("avaliador_id"));
-                a.setAvaliador(avaliador);
+                avaliador.setNome(rs.getString("avaliador_nome"));
+                avaliacao.setAvaliador(avaliador);
                 
                 UsuarioBean avaliado = new UsuarioBean();
                 avaliado.setId(rs.getLong("avaliado_id"));
-                a.setAvaliado(avaliado);
+                avaliacao.setAvaliado(avaliado);
                 
-                avaliacoes.add(a);
+                avaliacoes.add(avaliacao);
             }
         } catch (SQLException e) {
             e.printStackTrace();
