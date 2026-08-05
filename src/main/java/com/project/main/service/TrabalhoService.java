@@ -126,24 +126,27 @@ public class TrabalhoService {
     }
 
     public void atualizarStatus(Long trabalhoId, String novoStatus) {
+        TrabalhoBean trabalho = buscarPorId(trabalhoId);
+        String statusAtual = trabalho.getStatus();
+
+        // Regra: EM_ANDAMENTO não pode voltar para ABERTO
+        if ("EM_ANDAMENTO".equals(statusAtual) && "ABERTO".equals(novoStatus)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Um trabalho em andamento não pode voltar para o status ABERTO.");
+        }
+
+        // Regra: CONCLUIDO não pode mudar de status
+        if ("CONCLUIDO".equals(statusAtual)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Um trabalho concluído não pode ter seu status alterado.");
+        }
+
+        // Transições válidas: ABERTO → EM_ANDAMENTO, EM_ANDAMENTO → CONCLUIDO
         repository.atualizarStatus(trabalhoId, novoStatus);
     }
 
     public void desistirDoTrabalho(Long trabalhoId, Long userDoTokenId) {
-        TrabalhoBean trabalho = buscarPorId(trabalhoId);
-
-        if (!"EM_ANDAMENTO".equals(trabalho.getStatus())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Só é possível desistir de um trabalho que está em andamento.");
-        }
-
-        // Verifica se o usuário é o trabalhador aprovado neste trabalho
-        com.project.main.model.UsuarioBean trabalhadorAprovado = candidaturaRepository.buscarTrabalhadorAprovado(trabalhoId);
-        if (trabalhadorAprovado == null || !trabalhadorAprovado.getId().equals(userDoTokenId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Você não é o trabalhador aprovado neste trabalho.");
-        }
-
-        // Reverte a candidatura aprovada para PENDENTE e o trabalho para ABERTO
-        candidaturaRepository.reverterCandidaturaAprovada(trabalhoId);
-        repository.atualizarStatus(trabalhoId, "ABERTO");
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                "A pessoa aprovada não pode desistir do trabalho. Um trabalho em andamento não pode voltar para o status ABERTO.");
     }
 }
