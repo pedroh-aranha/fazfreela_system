@@ -39,6 +39,10 @@ public class CandidaturaService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Este anuncio nao esta mais recebendo candidaturas.");
         }
 
+        if (repository.existeCandidatura(trabalho.getId(), trabalhador.getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Você já se candidatou a este serviço.");
+        }
+
         // Define os valores padrões
         candidatura.setDataCandidatura(LocalDate.now());
         if (candidatura.getStatus() == null) {
@@ -109,6 +113,21 @@ public class CandidaturaService {
         if ("CONCLUIDO".equals(candidatura.getStatus())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Não é possível cancelar uma candidatura de um trabalho já concluído.");
         }
+        if ("REJEITADO".equals(candidatura.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Esta candidatura já foi rejeitada.");
+        }
+        
+        TrabalhoBean trabalho = trabalhoRepository.buscarPorId(candidatura.getTrabalho().getId());
+        if (trabalho != null && trabalho.getDataServico() != null) {
+            java.time.LocalDateTime agora = java.time.LocalDateTime.now();
+            if (agora.isBefore(trabalho.getDataServico())) {
+                java.time.LocalDateTime limite = trabalho.getDataServico().minusDays(2);
+                if (agora.isAfter(limite)) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A candidatura não pode ser cancelada com menos de 2 dias de antecedência do serviço.");
+                }
+            }
+        }
+
         repository.deletar(id);
     }
 }

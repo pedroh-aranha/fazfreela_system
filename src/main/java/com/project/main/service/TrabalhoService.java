@@ -68,9 +68,7 @@ public class TrabalhoService {
         if (trabalho.getHorasJornada() == null || trabalho.getHorasJornada() <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A quantidade de horas da jornada é obrigatória e deve ser maior que zero.");
         }
-        if (trabalho.getHabilidadesExigidas() == null || trabalho.getHabilidadesExigidas().trim().isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "As habilidades exigidas para a vaga são obrigatórias.");
-        }
+
 
         if (trabalho.getStatus() == null || trabalho.getStatus().isBlank()) {
             trabalho.setStatus("ABERTO");
@@ -106,9 +104,7 @@ public class TrabalhoService {
         if (novo.getHorasJornada() == null || novo.getHorasJornada() <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A quantidade de horas da jornada é obrigatória e deve ser maior que zero.");
         }
-        if (novo.getHabilidadesExigidas() == null || novo.getHabilidadesExigidas().trim().isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "As habilidades exigidas para a vaga são obrigatórias.");
-        }
+
 
         TrabalhoBean existente = buscarPorId(id);
         if (!existente.getContratante().getId().equals(userDoTokenId)) {
@@ -152,14 +148,13 @@ public class TrabalhoService {
     }
 
     public void atualizarStatus(Long trabalhoId, String novoStatus) {
-        repository.atualizarStatus(trabalhoId, novoStatus);
-    }
-
-    public void desistirDoTrabalho(Long trabalhoId, Long userDoTokenId) {
         TrabalhoBean trabalho = buscarPorId(trabalhoId);
+        String statusAtual = trabalho.getStatus();
 
-        if (!"EM_ANDAMENTO".equals(trabalho.getStatus())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Só é possível desistir de um trabalho que está em andamento.");
+        // Regra: EM_ANDAMENTO não pode voltar para ABERTO
+        if ("EM_ANDAMENTO".equals(statusAtual) && "ABERTO".equals(novoStatus)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Um trabalho em andamento não pode voltar para o status ABERTO.");
         }
 
         com.project.main.model.UsuarioBean trabalhadorAprovado = candidaturaRepository.buscarTrabalhadorAprovado(trabalhoId);
@@ -169,5 +164,18 @@ public class TrabalhoService {
 
         candidaturaRepository.reverterCandidaturaAprovada(trabalhoId);
         repository.atualizarStatus(trabalhoId, "ABERTO");
+        // Regra: CONCLUIDO não pode mudar de status
+        if ("CONCLUIDO".equals(statusAtual)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Um trabalho concluído não pode ter seu status alterado.");
+        }
+
+        // Transições válidas: ABERTO → EM_ANDAMENTO, EM_ANDAMENTO → CONCLUIDO
+        repository.atualizarStatus(trabalhoId, novoStatus);
+    }
+
+    public void desistirDoTrabalho(Long trabalhoId, Long userDoTokenId) {
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                "A pessoa aprovada não pode desistir do trabalho. Um trabalho em andamento não pode voltar para o status ABERTO.");
     }
 }

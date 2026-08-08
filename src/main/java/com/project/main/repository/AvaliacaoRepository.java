@@ -40,24 +40,26 @@ public class AvaliacaoRepository {
             ResultSet rs = stmt.executeQuery();
 
             while (rs.next()) {
-                AvaliacaoBean a = new AvaliacaoBean();
-                a.setId(rs.getLong("id"));
-                a.setNota(rs.getInt("nota"));
-                a.setComentario(rs.getString("comentario"));
+                AvaliacaoBean avaliacao = new AvaliacaoBean();
+                avaliacao.setId(rs.getLong("id"));
+                avaliacao.setNota(rs.getInt("nota"));
+                avaliacao.setComentario(rs.getString("comentario"));
                 
                 TrabalhoBean trabalho = new TrabalhoBean();
                 trabalho.setId(rs.getLong("trabalho_id"));
-                a.setTrabalho(trabalho);
+                trabalho.setTitulo(rs.getString("trabalho_titulo"));
+                avaliacao.setTrabalho(trabalho);
                 
                 UsuarioBean avaliador = new UsuarioBean();
                 avaliador.setId(rs.getLong("avaliador_id"));
-                a.setAvaliador(avaliador);
+                avaliador.setNome(rs.getString("avaliador_nome"));
+                avaliacao.setAvaliador(avaliador);
                 
                 UsuarioBean avaliado = new UsuarioBean();
                 avaliado.setId(rs.getLong("avaliado_id"));
-                a.setAvaliado(avaliado);
+                avaliacao.setAvaliado(avaliado);
                 
-                avaliacoes.add(a);
+                avaliacoes.add(avaliacao);
             }
         } catch (SQLException e) {
             e.printStackTrace();

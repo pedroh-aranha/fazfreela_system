@@ -121,6 +121,9 @@ public class CandidaturaRepository {
                 trabalho.setCidade(rs.getString("cidade"));
                 trabalho.setEstado(rs.getString("estado"));
                 trabalho.setEndereco(rs.getString("endereco"));
+                if (rs.getTimestamp("data_servico") != null) {
+                    trabalho.setDataServico(rs.getTimestamp("data_servico").toLocalDateTime());
+                }
                 c.setTrabalho(trabalho);
                 
                 UsuarioBean trabalhador = new UsuarioBean();
@@ -246,6 +249,24 @@ public class CandidaturaRepository {
         } catch (SQLException e) {
             e.printStackTrace();
             throw new RuntimeException("Erro ao contar projetos concluídos: " + e.getMessage(), e);
+        }
+    }
+
+    public boolean existeCandidatura(Long trabalhoId, Long trabalhadorId) {
+        String sql = "SELECT COUNT(*) FROM candidatura WHERE trabalho_id = ? AND trabalhador_id = ?";
+        try {
+            Connection conn = Conexao.conectar();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setLong(1, trabalhoId);
+            stmt.setLong(2, trabalhadorId);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1) > 0;
+            }
+            return false;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao verificar se existe candidatura: " + e.getMessage(), e);
         }
     }
 }

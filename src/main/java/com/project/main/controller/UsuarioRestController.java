@@ -2,6 +2,7 @@ package com.project.main.controller;
 
 import com.project.main.model.UsuarioBean;
 import com.project.main.repository.UserRepository;
+import com.project.main.service.AvaliacaoService;
 import com.project.main.service.TokenService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -13,10 +14,12 @@ public class UsuarioRestController {
 
     private final UserRepository userRepository;
     private final TokenService tokenService;
+    private final AvaliacaoService avaliacaoService;
 
-    public UsuarioRestController(UserRepository userRepository, TokenService tokenService) {
+    public UsuarioRestController(UserRepository userRepository, TokenService tokenService, AvaliacaoService avaliacaoService) {
         this.userRepository = userRepository;
         this.tokenService = tokenService;
+        this.avaliacaoService = avaliacaoService;
     }
 
     @GetMapping("/perfil")
@@ -28,6 +31,7 @@ public class UsuarioRestController {
                 HttpStatus.NOT_FOUND, "Usuário não encontrado.");
         }
         perfil.setSenha(null);
+        perfil.setAvaliacoes(avaliacaoService.listarPorAvaliado(user.getId()));
         return perfil;
     }
 
@@ -40,6 +44,7 @@ public class UsuarioRestController {
                 HttpStatus.NOT_FOUND, "Usuário não encontrado.");
         }
         perfil.setSenha(null);
+        perfil.setAvaliacoes(avaliacaoService.listarPorAvaliado(id));
         return perfil;
     }
 

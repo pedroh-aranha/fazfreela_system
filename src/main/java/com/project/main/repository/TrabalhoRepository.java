@@ -103,6 +103,26 @@ public class TrabalhoRepository {
             while (rs.next()) {
                 TrabalhoBean t = new TrabalhoBean();
                 preencherBean(rs, t);
+                t.setId(rs.getLong("id"));
+                t.setTitulo(rs.getString("titulo"));
+                t.setDescricao(rs.getString("descricao"));
+                t.setEndereco(rs.getString("endereco"));
+                t.setCidade(rs.getString("cidade"));
+                t.setEstado(rs.getString("estado"));
+                if (rs.getTimestamp("data_servico") != null) {
+                    t.setDataServico(rs.getTimestamp("data_servico").toLocalDateTime());
+                }
+                t.setValor(rs.getBigDecimal("valor"));
+                t.setStatus(rs.getString("status"));
+                int horas = rs.getInt("horas_jornada");
+                if (!rs.wasNull()) t.setHorasJornada(horas);
+                t.setHabilidadesExigidas(rs.getString("habilidades_exigidas"));
+                t.setModalidade(rs.getString("modalidade"));
+                
+                com.project.main.model.UsuarioBean contratante = new com.project.main.model.UsuarioBean();
+                contratante.setId(rs.getLong("contratante_id"));
+                t.setContratante(contratante);
+                
                 trabalhos.add(t);
             }
         } catch (SQLException e) {
@@ -138,6 +158,8 @@ public class TrabalhoRepository {
             stmt.setInt(12, trabalho.getVagas());
             stmt.setInt(13, trabalho.getPrazoDias());
             stmt.setLong(14, trabalho.getId());
+            stmt.setString(12, trabalho.getModalidade());
+            stmt.setLong(13, trabalho.getId());
 
             stmt.executeUpdate();
         } catch (SQLException e) {
@@ -156,6 +178,26 @@ public class TrabalhoRepository {
             if (rs.next()) {
                 TrabalhoBean t = new TrabalhoBean();
                 preencherBean(rs, t);
+                t.setId(rs.getLong("id"));
+                t.setTitulo(rs.getString("titulo"));
+                t.setDescricao(rs.getString("descricao"));
+                t.setEndereco(rs.getString("endereco"));
+                t.setCidade(rs.getString("cidade"));
+                t.setEstado(rs.getString("estado"));
+                if (rs.getTimestamp("data_servico") != null) {
+                    t.setDataServico(rs.getTimestamp("data_servico").toLocalDateTime());
+                }
+                t.setValor(rs.getBigDecimal("valor"));
+                t.setStatus(rs.getString("status"));
+                int horas = rs.getInt("horas_jornada");
+                if (!rs.wasNull()) t.setHorasJornada(horas);
+                t.setHabilidadesExigidas(rs.getString("habilidades_exigidas"));
+                t.setModalidade(rs.getString("modalidade"));
+                
+                com.project.main.model.UsuarioBean contratante = new com.project.main.model.UsuarioBean();
+                contratante.setId(rs.getLong("contratante_id"));
+                t.setContratante(contratante);
+                
                 return t;
             }
         } catch (SQLException e) {
@@ -189,6 +231,26 @@ public class TrabalhoRepository {
             while (rs.next()) {
                 TrabalhoBean t = new TrabalhoBean();
                 preencherBean(rs, t);
+                t.setId(rs.getLong("id"));
+                t.setTitulo(rs.getString("titulo"));
+                t.setDescricao(rs.getString("descricao"));
+                t.setEndereco(rs.getString("endereco"));
+                t.setCidade(rs.getString("cidade"));
+                t.setEstado(rs.getString("estado"));
+                if (rs.getTimestamp("data_servico") != null) {
+                    t.setDataServico(rs.getTimestamp("data_servico").toLocalDateTime());
+                }
+                t.setValor(rs.getBigDecimal("valor"));
+                t.setStatus(rs.getString("status"));
+                int horas = rs.getInt("horas_jornada");
+                if (!rs.wasNull()) t.setHorasJornada(horas);
+                t.setHabilidadesExigidas(rs.getString("habilidades_exigidas"));
+                t.setModalidade(rs.getString("modalidade"));
+                
+                com.project.main.model.UsuarioBean contratante = new com.project.main.model.UsuarioBean();
+                contratante.setId(rs.getLong("contratante_id"));
+                t.setContratante(contratante);
+                
                 trabalhos.add(t);
             }
         } catch (SQLException e) {

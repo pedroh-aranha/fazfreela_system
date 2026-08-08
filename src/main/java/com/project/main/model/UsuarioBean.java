@@ -4,6 +4,8 @@
  */
 package com.project.main.model;
 
+import java.util.List;
+
 /**
  *
  * @author pedro
@@ -19,6 +21,7 @@ public class UsuarioBean {
     private Double notaMedia;
     private String habilidades;
     private java.math.BigDecimal pretensaoValorHora;
+    private List<AvaliacaoBean> avaliacoes;
 
     public UsuarioBean() {
     }
@@ -103,5 +106,13 @@ public class UsuarioBean {
 
     public void setPretensaoValorHora(java.math.BigDecimal pretensaoValorHora) {
         this.pretensaoValorHora = pretensaoValorHora;
+    }
+
+    public List<AvaliacaoBean> getAvaliacoes() {
+        return avaliacoes;
+    }
+
+    public void setAvaliacoes(List<AvaliacaoBean> avaliacoes) {
+        this.avaliacoes = avaliacoes;
     }
 }
