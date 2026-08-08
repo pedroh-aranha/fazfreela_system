@@ -146,9 +146,25 @@ public class CandidaturaRepository {
         return candidaturas;
     }
 
-    public void aprovarCandidatura(Long candidaturaId, Long trabalhoId) {
+    public int contarAprovados(Long trabalhoId) {
+        String sql = "SELECT COUNT(*) FROM candidatura WHERE trabalho_id = ? AND status IN ('APROVADO', 'CONCLUIDO')";
+        try {
+            Connection conn = Conexao.conectar();
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setLong(1, trabalhoId);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+            return 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao contar candidatos aprovados: " + e.getMessage(), e);
+        }
+    }
+
+    public void aprovarCandidatura(Long candidaturaId, Long trabalhoId, int vagasTotal) {
         String sqlAprovar = "UPDATE candidatura SET status = 'APROVADO' WHERE id = ?";
-        String sqlRejeitarOutras = "UPDATE candidatura SET status = 'REJEITADO' WHERE trabalho_id = ? AND id != ?";
         try {
             Connection conn = Conexao.conectar();
             
@@ -157,12 +173,18 @@ public class CandidaturaRepository {
             stmt1.setLong(1, candidaturaId);
             stmt1.executeUpdate();
             
-            // Rejeitar as outras
-            PreparedStatement stmt2 = conn.prepareStatement(sqlRejeitarOutras);
-            stmt2.setLong(1, trabalhoId);
-            stmt2.setLong(2, candidaturaId);
-            stmt2.executeUpdate();
-            
+            int aprovados = contarAprovados(trabalhoId);
+            if (aprovados >= vagasTotal) {
+                String sqlRejeitarPendentes = "UPDATE candidatura SET status = 'REJEITADO' WHERE trabalho_id = ? AND status = 'PENDENTE'";
+                PreparedStatement stmt2 = conn.prepareStatement(sqlRejeitarPendentes);
+                stmt2.setLong(1, trabalhoId);
+                stmt2.executeUpdate();
+
+                String sqlFecharTrabalho = "UPDATE trabalho SET status = 'EM_ANDAMENTO' WHERE id = ?";
+                PreparedStatement stmt3 = conn.prepareStatement(sqlFecharTrabalho);
+                stmt3.setLong(1, trabalhoId);
+                stmt3.executeUpdate();
+            }
         } catch (SQLException e) {
             e.printStackTrace();
             throw new RuntimeException("Erro ao aprovar candidatura: " + e.getMessage(), e);

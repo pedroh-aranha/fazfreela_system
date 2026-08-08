@@ -12,9 +12,10 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class TrabalhoService {
 
-    private TrabalhoRepository repository = new TrabalhoRepository();
-    private CandidaturaRepository candidaturaRepository = new CandidaturaRepository();
-    private com.project.main.repository.UserRepository userRepository = new com.project.main.repository.UserRepository();
+    private final TrabalhoRepository repository = new TrabalhoRepository();
+    private final CandidaturaRepository candidaturaRepository = new CandidaturaRepository();
+    private final com.project.main.repository.UserRepository userRepository = new com.project.main.repository.UserRepository();
+    private final NotificacaoService notificacaoService = new NotificacaoService();
 
     private void validarAnomalias(TrabalhoBean trabalho) {
         // 1. Escopo Genérico
@@ -55,6 +56,12 @@ public class TrabalhoService {
         if (trabalho.getValor() == null || trabalho.getValor().doubleValue() <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O valor deve ser maior que zero.");
         }
+        if (trabalho.getVagas() == null || trabalho.getVagas() <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A quantidade de vagas (pessoas necessárias) é obrigatória e deve ser no mínimo 1.");
+        }
+        if (trabalho.getPrazoDias() == null || trabalho.getPrazoDias() <= 0) {
+            trabalho.setPrazoDias(2);
+        }
         if (trabalho.getDataServico() != null && trabalho.getDataServico().isBefore(LocalDateTime.now())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A data do serviço não pode ser no passado.");
         }
@@ -84,6 +91,12 @@ public class TrabalhoService {
     }
 
     public void editar(Long id, TrabalhoBean novo, Long userDoTokenId) {
+        if (novo.getVagas() == null || novo.getVagas() <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A quantidade de vagas (pessoas necessárias) é obrigatória e deve ser no mínimo 1.");
+        }
+        if (novo.getPrazoDias() == null || novo.getPrazoDias() <= 0) {
+            novo.setPrazoDias(2);
+        }
         if (novo.getHorasJornada() == null || novo.getHorasJornada() <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A quantidade de horas da jornada é obrigatória e deve ser maior que zero.");
         }
@@ -98,6 +111,9 @@ public class TrabalhoService {
         novo.setContratante(existente.getContratante());
         validarAnomalias(novo);
         repository.editar(novo);
+
+        // Notifica candidatos interessados sobre a alteração
+        notificacaoService.notificarEdicaoTrabalho(id, novo.getTitulo());
     }
 
     public void deletar(Long id, Long userDoTokenId) {
@@ -113,7 +129,6 @@ public class TrabalhoService {
 
         if (trabalho.getDataServico() != null) {
             LocalDateTime agora = LocalDateTime.now();
-            // Só bloqueia se o serviço ainda não aconteceu e falta menos de 2 dias
             if (agora.isBefore(trabalho.getDataServico())) {
                 LocalDateTime dataLimiteParaDeletar = trabalho.getDataServico().minusDays(2);
                 if (agora.isAfter(dataLimiteParaDeletar)) {
@@ -135,6 +150,13 @@ public class TrabalhoService {
                     "Um trabalho em andamento não pode voltar para o status ABERTO.");
         }
 
+        com.project.main.model.UsuarioBean trabalhadorAprovado = candidaturaRepository.buscarTrabalhadorAprovado(trabalhoId);
+        if (trabalhadorAprovado == null || !trabalhadorAprovado.getId().equals(userDoTokenId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Você não é o trabalhador aprovado neste trabalho.");
+        }
+
+        candidaturaRepository.reverterCandidaturaAprovada(trabalhoId);
+        repository.atualizarStatus(trabalhoId, "ABERTO");
         // Regra: CONCLUIDO não pode mudar de status
         if ("CONCLUIDO".equals(statusAtual)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
