@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.project.main.repository;
 
 import com.project.main.model.TrabalhoBean;
@@ -14,15 +10,29 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Repository;
 
-/**
- *
- * @author pedro
- */
 @Repository
 public class TrabalhoRepository {
 
+    public TrabalhoRepository() {
+        inicializarColunas();
+    }
+
+    private void inicializarColunas() {
+        try {
+            Connection conn = Conexao.conectar();
+            try (PreparedStatement stmt = conn.prepareStatement("ALTER TABLE trabalho ADD COLUMN vagas INT NOT NULL DEFAULT 1")) {
+                stmt.executeUpdate();
+            } catch (SQLException ignored) {}
+            try (PreparedStatement stmt = conn.prepareStatement("ALTER TABLE trabalho ADD COLUMN prazo_dias INT NOT NULL DEFAULT 2")) {
+                stmt.executeUpdate();
+            } catch (SQLException ignored) {}
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
     public void criar(TrabalhoBean trabalho) {
-        String sql = "INSERT INTO trabalho (titulo, descricao, cidade, estado, data_servico, valor, horas_jornada, habilidades_exigidas, status, contratante_id, endereco) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO trabalho (titulo, descricao, cidade, estado, data_servico, valor, horas_jornada, habilidades_exigidas, status, contratante_id, endereco, vagas, prazo_dias) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try {
             Connection conn = Conexao.conectar();
             PreparedStatement stmt = conn.prepareStatement(sql);
@@ -45,12 +55,41 @@ public class TrabalhoRepository {
             stmt.setString(9, trabalho.getStatus());
             stmt.setLong(10, trabalho.getContratante().getId());
             stmt.setString(11, trabalho.getEndereco());
+            stmt.setInt(12, trabalho.getVagas() != null ? trabalho.getVagas() : 1);
+            stmt.setInt(13, trabalho.getPrazoDias() != null ? trabalho.getPrazoDias() : 2);
 
             stmt.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
             throw new RuntimeException("Erro ao criar trabalho: " + e.getMessage(), e);
         }
+    }
+
+    private void preencherBean(ResultSet rs, TrabalhoBean t) throws SQLException {
+        t.setId(rs.getLong("id"));
+        t.setTitulo(rs.getString("titulo"));
+        t.setDescricao(rs.getString("descricao"));
+        t.setEndereco(rs.getString("endereco"));
+        t.setCidade(rs.getString("cidade"));
+        t.setEstado(rs.getString("estado"));
+        if (rs.getTimestamp("data_servico") != null) {
+            t.setDataServico(rs.getTimestamp("data_servico").toLocalDateTime());
+        }
+        t.setValor(rs.getBigDecimal("valor"));
+        t.setStatus(rs.getString("status"));
+        int horas = rs.getInt("horas_jornada");
+        if (!rs.wasNull()) t.setHorasJornada(horas);
+        t.setHabilidadesExigidas(rs.getString("habilidades_exigidas"));
+
+        int vagas = rs.getInt("vagas");
+        t.setVagas(rs.wasNull() ? 1 : vagas);
+
+        int prazoDias = rs.getInt("prazo_dias");
+        t.setPrazoDias(rs.wasNull() ? 2 : prazoDias);
+
+        com.project.main.model.UsuarioBean contratante = new com.project.main.model.UsuarioBean();
+        contratante.setId(rs.getLong("contratante_id"));
+        t.setContratante(contratante);
     }
 
     public List<TrabalhoBean> listar() {
@@ -63,25 +102,7 @@ public class TrabalhoRepository {
 
             while (rs.next()) {
                 TrabalhoBean t = new TrabalhoBean();
-                t.setId(rs.getLong("id"));
-                t.setTitulo(rs.getString("titulo"));
-                t.setDescricao(rs.getString("descricao"));
-                t.setEndereco(rs.getString("endereco"));
-                t.setCidade(rs.getString("cidade"));
-                t.setEstado(rs.getString("estado"));
-                if (rs.getTimestamp("data_servico") != null) {
-                    t.setDataServico(rs.getTimestamp("data_servico").toLocalDateTime());
-                }
-                t.setValor(rs.getBigDecimal("valor"));
-                t.setStatus(rs.getString("status"));
-                int horas = rs.getInt("horas_jornada");
-                if (!rs.wasNull()) t.setHorasJornada(horas);
-                t.setHabilidadesExigidas(rs.getString("habilidades_exigidas"));
-                
-                com.project.main.model.UsuarioBean contratante = new com.project.main.model.UsuarioBean();
-                contratante.setId(rs.getLong("contratante_id"));
-                t.setContratante(contratante);
-                
+                preencherBean(rs, t);
                 trabalhos.add(t);
             }
         } catch (SQLException e) {
@@ -92,7 +113,7 @@ public class TrabalhoRepository {
     }
 
     public void editar(TrabalhoBean trabalho) {
-        String sql = "UPDATE trabalho SET titulo = ?, descricao = ?, cidade = ?, estado = ?, data_servico = ?, valor = ?, horas_jornada = ?, habilidades_exigidas = ?, status = ?, contratante_id = ?, endereco = ? WHERE id = ?";
+        String sql = "UPDATE trabalho SET titulo = ?, descricao = ?, cidade = ?, estado = ?, data_servico = ?, valor = ?, horas_jornada = ?, habilidades_exigidas = ?, status = ?, contratante_id = ?, endereco = ?, vagas = ?, prazo_dias = ? WHERE id = ?";
         try {
             Connection conn = Conexao.conectar();
             PreparedStatement stmt = conn.prepareStatement(sql);
@@ -115,7 +136,9 @@ public class TrabalhoRepository {
             stmt.setString(9, trabalho.getStatus());
             stmt.setLong(10, trabalho.getContratante().getId());
             stmt.setString(11, trabalho.getEndereco());
-            stmt.setLong(12, trabalho.getId());
+            stmt.setInt(12, trabalho.getVagas() != null ? trabalho.getVagas() : 1);
+            stmt.setInt(13, trabalho.getPrazoDias() != null ? trabalho.getPrazoDias() : 2);
+            stmt.setLong(14, trabalho.getId());
 
             stmt.executeUpdate();
         } catch (SQLException e) {
@@ -134,25 +157,7 @@ public class TrabalhoRepository {
 
             if (rs.next()) {
                 TrabalhoBean t = new TrabalhoBean();
-                t.setId(rs.getLong("id"));
-                t.setTitulo(rs.getString("titulo"));
-                t.setDescricao(rs.getString("descricao"));
-                t.setEndereco(rs.getString("endereco"));
-                t.setCidade(rs.getString("cidade"));
-                t.setEstado(rs.getString("estado"));
-                if (rs.getTimestamp("data_servico") != null) {
-                    t.setDataServico(rs.getTimestamp("data_servico").toLocalDateTime());
-                }
-                t.setValor(rs.getBigDecimal("valor"));
-                t.setStatus(rs.getString("status"));
-                int horas = rs.getInt("horas_jornada");
-                if (!rs.wasNull()) t.setHorasJornada(horas);
-                t.setHabilidadesExigidas(rs.getString("habilidades_exigidas"));
-                
-                com.project.main.model.UsuarioBean contratante = new com.project.main.model.UsuarioBean();
-                contratante.setId(rs.getLong("contratante_id"));
-                t.setContratante(contratante);
-                
+                preencherBean(rs, t);
                 return t;
             }
         } catch (SQLException e) {
@@ -187,25 +192,7 @@ public class TrabalhoRepository {
 
             while (rs.next()) {
                 TrabalhoBean t = new TrabalhoBean();
-                t.setId(rs.getLong("id"));
-                t.setTitulo(rs.getString("titulo"));
-                t.setDescricao(rs.getString("descricao"));
-                t.setEndereco(rs.getString("endereco"));
-                t.setCidade(rs.getString("cidade"));
-                t.setEstado(rs.getString("estado"));
-                if (rs.getTimestamp("data_servico") != null) {
-                    t.setDataServico(rs.getTimestamp("data_servico").toLocalDateTime());
-                }
-                t.setValor(rs.getBigDecimal("valor"));
-                t.setStatus(rs.getString("status"));
-                int horas = rs.getInt("horas_jornada");
-                if (!rs.wasNull()) t.setHorasJornada(horas);
-                t.setHabilidadesExigidas(rs.getString("habilidades_exigidas"));
-                
-                com.project.main.model.UsuarioBean contratante = new com.project.main.model.UsuarioBean();
-                contratante.setId(rs.getLong("contratante_id"));
-                t.setContratante(contratante);
-                
+                preencherBean(rs, t);
                 trabalhos.add(t);
             }
         } catch (SQLException e) {

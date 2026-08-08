@@ -75,7 +75,13 @@ public class CandidaturaService {
     }
 
     public void aprovarCandidatura(Long candidaturaId, Long trabalhoId) {
-        repository.aprovarCandidatura(candidaturaId, trabalhoId);
+        TrabalhoBean trabalho = trabalhoRepository.buscarPorId(trabalhoId);
+        int vagasTotal = (trabalho != null && trabalho.getVagas() != null) ? trabalho.getVagas() : 1;
+        int aprovados = repository.contarAprovados(trabalhoId);
+        if (aprovados >= vagasTotal) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Todas as vagas para este serviço já foram preenchidas.");
+        }
+        repository.aprovarCandidatura(candidaturaId, trabalhoId, vagasTotal);
     }
 
     public void concluirCandidaturaAprovada(Long trabalhoId) {

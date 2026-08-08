@@ -21,6 +21,8 @@ public class TrabalhoBean {
     private String habilidadesExigidas;
     private String status = "ABERTO";
     private UsuarioBean contratante;
+    private Integer vagas = 1;
+    private Integer prazoDias = 2;
 
     public TrabalhoBean() {
     }
@@ -131,5 +133,21 @@ public class TrabalhoBean {
 
     public void setEndereco(String endereco) {
         this.endereco = endereco;
+    }
+
+    public Integer getVagas() {
+        return vagas;
+    }
+
+    public void setVagas(Integer vagas) {
+        this.vagas = vagas;
+    }
+
+    public Integer getPrazoDias() {
+        return prazoDias;
+    }
+
+    public void setPrazoDias(Integer prazoDias) {
+        this.prazoDias = prazoDias;
     }
 }
