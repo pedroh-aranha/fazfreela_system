@@ -72,6 +72,10 @@ public class TrabalhoService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "As habilidades exigidas para a vaga são obrigatórias.");
         }
 
+        if (trabalho.getStatus() == null || trabalho.getStatus().isBlank()) {
+            trabalho.setStatus("ABERTO");
+        }
+
         validarAnomalias(trabalho);
         repository.criar(trabalho);
     }
@@ -113,6 +117,9 @@ public class TrabalhoService {
 
         novo.setId(id);
         novo.setContratante(existente.getContratante());
+        if (novo.getStatus() == null || novo.getStatus().isBlank()) {
+            novo.setStatus(existente.getStatus());
+        }
         validarAnomalias(novo);
         repository.editar(novo);
 

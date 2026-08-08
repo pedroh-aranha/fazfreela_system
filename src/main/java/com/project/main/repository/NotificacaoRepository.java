@@ -19,19 +19,18 @@ public class NotificacaoRepository {
     }
 
     private void inicializarTabela() {
-        String sql = "CREATE TABLE IF NOT EXISTS notificacao ("
-                + "id BIGINT AUTO_INCREMENT PRIMARY KEY, "
-                + "usuario_id BIGINT NOT NULL, "
-                + "trabalho_id BIGINT DEFAULT NULL, "
-                + "titulo_trabalho VARCHAR(150), "
-                + "mensagem TEXT NOT NULL, "
-                + "lida BOOLEAN DEFAULT FALSE, "
-                + "data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
-                + "FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE CASCADE"
-                + ")";
         try {
             Connection conn = Conexao.conectar();
-            PreparedStatement stmt = conn.prepareStatement(sql);
+            PreparedStatement stmt = conn.prepareStatement("CREATE TABLE IF NOT EXISTS notificacao ("
+                    + "id BIGINT AUTO_INCREMENT PRIMARY KEY, "
+                    + "usuario_id BIGINT NOT NULL, "
+                    + "trabalho_id BIGINT DEFAULT NULL, "
+                    + "titulo_trabalho VARCHAR(150), "
+                    + "mensagem TEXT NOT NULL, "
+                    + "lida BOOLEAN DEFAULT FALSE, "
+                    + "data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP, "
+                    + "FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE CASCADE"
+                    + ")");
             stmt.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -39,10 +38,9 @@ public class NotificacaoRepository {
     }
 
     public void salvar(NotificacaoBean notificacao) {
-        String sql = "INSERT INTO notificacao (usuario_id, trabalho_id, titulo_trabalho, mensagem, lida, data_criacao) VALUES (?, ?, ?, ?, ?, ?)";
         try {
             Connection conn = Conexao.conectar();
-            PreparedStatement stmt = conn.prepareStatement(sql);
+            PreparedStatement stmt = conn.prepareStatement("INSERT INTO notificacao (usuario_id, trabalho_id, titulo_trabalho, mensagem, lida, data_criacao) VALUES (?, ?, ?, ?, ?, ?)");
             stmt.setLong(1, notificacao.getUsuarioId());
             if (notificacao.getTrabalhoId() != null) {
                 stmt.setLong(2, notificacao.getTrabalhoId());
@@ -63,10 +61,9 @@ public class NotificacaoRepository {
 
     public List<NotificacaoBean> listarPorUsuario(Long usuarioId) {
         List<NotificacaoBean> notificacoes = new ArrayList<>();
-        String sql = "SELECT * FROM notificacao WHERE usuario_id = ? ORDER BY data_criacao DESC";
         try {
             Connection conn = Conexao.conectar();
-            PreparedStatement stmt = conn.prepareStatement(sql);
+            PreparedStatement stmt = conn.prepareStatement("SELECT * FROM notificacao WHERE usuario_id = ? ORDER BY data_criacao DESC");
             stmt.setLong(1, usuarioId);
             ResultSet rs = stmt.executeQuery();
 
@@ -94,10 +91,9 @@ public class NotificacaoRepository {
     }
 
     public void marcarComoLida(Long notificacaoId, Long usuarioId) {
-        String sql = "UPDATE notificacao SET lida = TRUE WHERE id = ? AND usuario_id = ?";
         try {
             Connection conn = Conexao.conectar();
-            PreparedStatement stmt = conn.prepareStatement(sql);
+            PreparedStatement stmt = conn.prepareStatement("UPDATE notificacao SET lida = TRUE WHERE id = ? AND usuario_id = ?");
             stmt.setLong(1, notificacaoId);
             stmt.setLong(2, usuarioId);
             stmt.executeUpdate();
@@ -108,10 +104,9 @@ public class NotificacaoRepository {
     }
 
     public int contarNaoLidas(Long usuarioId) {
-        String sql = "SELECT COUNT(*) FROM notificacao WHERE usuario_id = ? AND lida = FALSE";
         try {
             Connection conn = Conexao.conectar();
-            PreparedStatement stmt = conn.prepareStatement(sql);
+            PreparedStatement stmt = conn.prepareStatement("SELECT COUNT(*) FROM notificacao WHERE usuario_id = ? AND lida = FALSE");
             stmt.setLong(1, usuarioId);
             ResultSet rs = stmt.executeQuery();
             if (rs.next()) {

@@ -131,4 +131,19 @@ public class UserRepository {
             throw new RuntimeException("Erro ao atualizar perfil: " + e.getMessage(), e);
         }
     }
+
+    public void atualizarNotaMedia(Long usuarioId) {
+        try {
+            Connection conn = Conexao.conectar();
+            PreparedStatement stmt = conn.prepareStatement(
+                    "UPDATE usuario SET nota_media = (SELECT AVG(nota) FROM avaliacao WHERE avaliado_id = ?) WHERE id = ?"
+            );
+            stmt.setLong(1, usuarioId);
+            stmt.setLong(2, usuarioId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erro ao atualizar nota média do usuário: " + e.getMessage(), e);
+        }
+    }
 }

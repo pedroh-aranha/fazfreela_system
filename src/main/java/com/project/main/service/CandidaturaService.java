@@ -81,7 +81,14 @@ public class CandidaturaService {
         if (aprovados >= vagasTotal) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Todas as vagas para este serviço já foram preenchidas.");
         }
-        repository.aprovarCandidatura(candidaturaId, trabalhoId, vagasTotal);
+
+        repository.aprovarCandidatura(candidaturaId);
+
+        int novosAprovados = repository.contarAprovados(trabalhoId);
+        if (novosAprovados >= vagasTotal) {
+            repository.rejeitarPendentesPorTrabalho(trabalhoId);
+            trabalhoRepository.atualizarStatus(trabalhoId, "EM_ANDAMENTO");
+        }
     }
 
     public void concluirCandidaturaAprovada(Long trabalhoId) {
