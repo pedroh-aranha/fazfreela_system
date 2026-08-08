@@ -7,10 +7,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.project.main.repository.UserRepository;
+
 @Service
 public class AvaliacaoService {
 
     private AvaliacaoRepository repository = new AvaliacaoRepository();
+    private UserRepository userRepository = new UserRepository();
 
     public void criar(AvaliacaoBean avaliacao) {
         if (avaliacao.getNota() == null || avaliacao.getNota() < 1 || avaliacao.getNota() > 5) {
@@ -27,6 +30,7 @@ public class AvaliacaoService {
         }
 
         repository.criar(avaliacao);
+        userRepository.atualizarNotaMedia(avaliacao.getAvaliado().getId());
     }
 
     public List<AvaliacaoBean> listarPorAvaliado(Long avaliadoId) {

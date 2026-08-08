@@ -32,15 +32,15 @@ public class TrabalhoRepository {
     }
 
     public void criar(TrabalhoBean trabalho) {
-        String sql = "INSERT INTO trabalho (titulo, descricao, cidade, estado, data_servico, valor, horas_jornada, habilidades_exigidas, status, contratante_id, endereco, vagas, prazo_dias) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-        String sql = "INSERT INTO trabalho (titulo, descricao, cidade, estado, data_servico, valor, horas_jornada, habilidades_exigidas, status, contratante_id, endereco, modalidade) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try {
             Connection conn = Conexao.conectar();
-            PreparedStatement stmt = conn.prepareStatement(sql);
+            PreparedStatement stmt = conn.prepareStatement("INSERT INTO trabalho (titulo, descricao, cidade, estado, data_servico, valor, horas_jornada, habilidades_exigidas, status, contratante_id, endereco, vagas, prazo_dias) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+
             stmt.setString(1, trabalho.getTitulo());
             stmt.setString(2, trabalho.getDescricao());
             stmt.setString(3, trabalho.getCidade());
             stmt.setString(4, trabalho.getEstado());
+
             if (trabalho.getDataServico() != null) {
                 stmt.setTimestamp(5, Timestamp.valueOf(trabalho.getDataServico()));
             } else {
@@ -56,9 +56,8 @@ public class TrabalhoRepository {
             stmt.setString(9, trabalho.getStatus());
             stmt.setLong(10, trabalho.getContratante().getId());
             stmt.setString(11, trabalho.getEndereco());
-            stmt.setInt(12, trabalho.getVagas() != null ? trabalho.getVagas() : 1);
-            stmt.setInt(13, trabalho.getPrazoDias() != null ? trabalho.getPrazoDias() : 2);
-            stmt.setString(12, trabalho.getModalidade());
+            stmt.setInt(12, trabalho.getVagas());
+            stmt.setInt(13, trabalho.getPrazoDias());
 
             stmt.executeUpdate();
         } catch (SQLException e) {
@@ -96,10 +95,9 @@ public class TrabalhoRepository {
 
     public List<TrabalhoBean> listar() {
         List<TrabalhoBean> trabalhos = new ArrayList<>();
-        String sql = "SELECT * FROM trabalho WHERE status = 'ABERTO'";
         try {
             Connection conn = Conexao.conectar();
-            PreparedStatement stmt = conn.prepareStatement(sql);
+            PreparedStatement stmt = conn.prepareStatement("SELECT * FROM trabalho WHERE status = 'ABERTO'");
             ResultSet rs = stmt.executeQuery();
 
             while (rs.next()) {
@@ -135,11 +133,9 @@ public class TrabalhoRepository {
     }
 
     public void editar(TrabalhoBean trabalho) {
-        String sql = "UPDATE trabalho SET titulo = ?, descricao = ?, cidade = ?, estado = ?, data_servico = ?, valor = ?, horas_jornada = ?, habilidades_exigidas = ?, status = ?, contratante_id = ?, endereco = ?, vagas = ?, prazo_dias = ? WHERE id = ?";
-        String sql = "UPDATE trabalho SET titulo = ?, descricao = ?, cidade = ?, estado = ?, data_servico = ?, valor = ?, horas_jornada = ?, habilidades_exigidas = ?, status = ?, contratante_id = ?, endereco = ?, modalidade = ? WHERE id = ?";
         try {
             Connection conn = Conexao.conectar();
-            PreparedStatement stmt = conn.prepareStatement(sql);
+            PreparedStatement stmt = conn.prepareStatement("UPDATE trabalho SET titulo = ?, descricao = ?, cidade = ?, estado = ?, data_servico = ?, valor = ?, horas_jornada = ?, habilidades_exigidas = ?, status = ?, contratante_id = ?, endereco = ?, vagas = ?, prazo_dias = ? WHERE id = ?");
             stmt.setString(1, trabalho.getTitulo());
             stmt.setString(2, trabalho.getDescricao());
             stmt.setString(3, trabalho.getCidade());
@@ -159,8 +155,8 @@ public class TrabalhoRepository {
             stmt.setString(9, trabalho.getStatus());
             stmt.setLong(10, trabalho.getContratante().getId());
             stmt.setString(11, trabalho.getEndereco());
-            stmt.setInt(12, trabalho.getVagas() != null ? trabalho.getVagas() : 1);
-            stmt.setInt(13, trabalho.getPrazoDias() != null ? trabalho.getPrazoDias() : 2);
+            stmt.setInt(12, trabalho.getVagas());
+            stmt.setInt(13, trabalho.getPrazoDias());
             stmt.setLong(14, trabalho.getId());
             stmt.setString(12, trabalho.getModalidade());
             stmt.setLong(13, trabalho.getId());
@@ -173,10 +169,9 @@ public class TrabalhoRepository {
     }
 
     public TrabalhoBean buscarPorId(Long id) {
-        String sql = "SELECT * FROM trabalho WHERE id = ?";
         try {
             Connection conn = Conexao.conectar();
-            PreparedStatement stmt = conn.prepareStatement(sql);
+            PreparedStatement stmt = conn.prepareStatement("SELECT * FROM trabalho WHERE id = ?");
             stmt.setLong(1, id);
             ResultSet rs = stmt.executeQuery();
 
@@ -213,10 +208,9 @@ public class TrabalhoRepository {
     }
 
     public void deletar(Long id) {
-        String sql = "DELETE FROM trabalho WHERE id = ?";
         try {
             Connection conn = Conexao.conectar();
-            PreparedStatement stmt = conn.prepareStatement(sql);
+            PreparedStatement stmt = conn.prepareStatement("DELETE FROM trabalho WHERE id = ?");
             stmt.setLong(1, id);
 
             stmt.executeUpdate();
@@ -228,10 +222,9 @@ public class TrabalhoRepository {
 
     public List<TrabalhoBean> listarPorContratante(Long idContratante) {
         List<TrabalhoBean> trabalhos = new ArrayList<>();
-        String sql = "SELECT * FROM trabalho WHERE contratante_id = ?";
         try {
             Connection conn = Conexao.conectar();
-            PreparedStatement stmt = conn.prepareStatement(sql);
+            PreparedStatement stmt = conn.prepareStatement("SELECT * FROM trabalho WHERE contratante_id = ?");
             stmt.setLong(1, idContratante);
             ResultSet rs = stmt.executeQuery();
 
@@ -268,10 +261,9 @@ public class TrabalhoRepository {
     }
 
     public void atualizarStatus(Long trabalhoId, String status) {
-        String sql = "UPDATE trabalho SET status = ? WHERE id = ?";
         try {
             Connection conn = Conexao.conectar();
-            PreparedStatement stmt = conn.prepareStatement(sql);
+            PreparedStatement stmt = conn.prepareStatement("UPDATE trabalho SET status = ? WHERE id = ?");
             stmt.setString(1, status);
             stmt.setLong(2, trabalhoId);
             stmt.executeUpdate();
