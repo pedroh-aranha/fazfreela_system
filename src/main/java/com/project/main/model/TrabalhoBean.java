@@ -22,7 +22,7 @@ public class TrabalhoBean {
     private String status = "ABERTO";
     private UsuarioBean contratante;
     private Integer vagas = 1;
-    private Integer prazoDias = 2;
+    private String modalidade = "PRESENCIAL";
 
     public TrabalhoBean() {
     }
@@ -142,12 +142,11 @@ public class TrabalhoBean {
     public void setVagas(Integer vagas) {
         this.vagas = vagas;
     }
-
-    public Integer getPrazoDias() {
-        return prazoDias;
+    public String getModalidade() {
+        return modalidade;
     }
 
-    public void setPrazoDias(Integer prazoDias) {
-        this.prazoDias = prazoDias;
+    public void setModalidade(String modalidade) {
+        this.modalidade = modalidade;
     }
 }
