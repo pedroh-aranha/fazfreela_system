@@ -59,9 +59,6 @@ public class TrabalhoService {
         if (trabalho.getVagas() == null || trabalho.getVagas() <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A quantidade de vagas (pessoas necessárias) é obrigatória e deve ser no mínimo 1.");
         }
-        if (trabalho.getPrazoDias() == null || trabalho.getPrazoDias() <= 0) {
-            trabalho.setPrazoDias(2);
-        }
         if (trabalho.getDataServico() != null && trabalho.getDataServico().isBefore(LocalDateTime.now())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A data do serviço não pode ser no passado.");
         }
@@ -97,9 +94,6 @@ public class TrabalhoService {
     public void editar(Long id, TrabalhoBean novo, Long userDoTokenId) {
         if (novo.getVagas() == null || novo.getVagas() <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A quantidade de vagas (pessoas necessárias) é obrigatória e deve ser no mínimo 1.");
-        }
-        if (novo.getPrazoDias() == null || novo.getPrazoDias() <= 0) {
-            novo.setPrazoDias(2);
         }
         if (novo.getHorasJornada() == null || novo.getHorasJornada() <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A quantidade de horas da jornada é obrigatória e deve ser maior que zero.");
