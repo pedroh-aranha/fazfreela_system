@@ -1,10 +1,10 @@
 CREATE DATABASE  IF NOT EXISTS `fazfreela` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
 USE `fazfreela`;
--- MySQL dump 10.13  Distrib 8.0.45, for Win64 (x86_64)
+-- MySQL dump 10.13  Distrib 8.0.46, for Win64 (x86_64)
 --
 -- Host: 127.0.0.1    Database: fazfreela
 -- ------------------------------------------------------
--- Server version	8.0.45
+-- Server version	8.0.46
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -84,6 +84,36 @@ INSERT INTO `candidatura` VALUES (1,1,6,'2026-08-15','CONCLUIDO'),(2,2,5,'2026-0
 UNLOCK TABLES;
 
 --
+-- Table structure for table `notificacao`
+--
+
+DROP TABLE IF EXISTS `notificacao`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `notificacao` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `usuario_id` bigint NOT NULL,
+  `trabalho_id` bigint DEFAULT NULL,
+  `titulo_trabalho` varchar(150) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `mensagem` text COLLATE utf8mb4_general_ci NOT NULL,
+  `lida` tinyint(1) DEFAULT '0',
+  `data_criacao` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `usuario_id` (`usuario_id`),
+  CONSTRAINT `notificacao_ibfk_1` FOREIGN KEY (`usuario_id`) REFERENCES `usuario` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `notificacao`
+--
+
+LOCK TABLES `notificacao` WRITE;
+/*!40000 ALTER TABLE `notificacao` DISABLE KEYS */;
+/*!40000 ALTER TABLE `notificacao` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `trabalho`
 --
 
@@ -104,6 +134,7 @@ CREATE TABLE `trabalho` (
   `habilidades_exigidas` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `endereco` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `modalidade` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT 'PRESENCIAL',
+  `vagas` int NOT NULL DEFAULT '1',
   PRIMARY KEY (`id`),
   KEY `contratante_id` (`contratante_id`),
   CONSTRAINT `trabalho_ibfk_1` FOREIGN KEY (`contratante_id`) REFERENCES `usuario` (`id`)
@@ -116,7 +147,7 @@ CREATE TABLE `trabalho` (
 
 LOCK TABLES `trabalho` WRITE;
 /*!40000 ALTER TABLE `trabalho` DISABLE KEYS */;
-INSERT INTO `trabalho` VALUES (1,'Pintura de sala e corredor','Pintura de parede de sala de estar e corredor, aproximadamente 25m². Tinta já comprada.','Londrina','PR','2026-08-15 09:00:00',220.00,'CONCLUIDO',1,4,'Pintura','Rua das Flores, 123','PRESENCIAL'),(2,'Instalação de tomadas','Instalação de 4 tomadas novas em escritório residencial.','Londrina','PR','2026-08-15 14:00:00',150.00,'CONCLUIDO',2,3,'Eletricista','Rua das Palmeiras, 45','PRESENCIAL'),(3,'Montagem de estante de livros','Montagem de estante grande comprada em loja online, com 5 prateleiras.','Curitiba','PR','2026-08-16 10:00:00',90.00,'CONCLUIDO',3,2,'Marcenaria, Montagem de móveis','Av. Sete de Setembro, 456','PRESENCIAL'),(4,'Aula particular de inglês','Aulas de reforço de inglês para adolescente, nível básico, 1 sessão.','São Paulo','SP','2026-08-16 18:00:00',80.00,'ABERTO',4,2,'Idiomas','Rua Augusta, 789','REMOTO'),(5,'Design de logotipo para loja','Criação de identidade visual (logo + paleta de cores) para pequena loja.','São Paulo','SP','2026-08-17 11:00:00',380.00,'CONCLUIDO',4,8,'Design Gráfico','Endereço não informado','REMOTO'),(6,'Reparo de vazamento no banheiro','Vazamento na conexão da caixa acoplada, precisa de troca de peça.','Curitiba','PR','2026-08-17 15:30:00',130.00,'CONCLUIDO',3,2,'encanamento','Av. Sete de Setembro, 456','PRESENCIAL'),(7,'Limpeza pós-festa','Limpeza geral de salão de festas após evento, área de 80m².','Londrina','PR','2026-08-18 13:00:00',260.00,'ABERTO',1,5,'Limpeza','Rua das Flores, 123','PRESENCIAL'),(8,'Pintura de fachada','Pintura externa de fachada de casa térrea, aproximadamente 60m².','Londrina','PR','2026-08-18 09:00:00',600.00,'CONCLUIDO',2,10,'Pintura','Rua das Palmeiras, 45','PRESENCIAL'),(9,'Aula de reforço de matemática','Aula de reforço para vestibular, foco em geometria e funções.','São Paulo','SP','2026-08-19 19:00:00',70.00,'CONCLUIDO',4,2,'Educação, Matemática','Rua Augusta, 789','REMOTO'),(10,'Instalação de chuveiro elétrico','Troca de chuveiro elétrico antigo por modelo novo já adquirido.','Curitiba','PR','2026-08-19 13:00:00',95.00,'ABERTO',3,1,'Eletricista','Av. Sete de Setembro, 456','PRESENCIAL'),(11,'Montagem de guarda-roupa casal','Montagem de guarda-roupa de casal com espelho, 6 portas.','Londrina','PR','2026-08-20 10:00:00',180.00,'CONCLUIDO',1,3,'Marcenaria, Montagem de móveis','Rua das Flores, 123','PRESENCIAL'),(12,'Revisão de identidade visual','Ajustes em logotipo existente e criação de variações para redes sociais.','São Paulo','SP','2026-08-20 16:00:00',200.00,'ABERTO',4,4,'Design Gráfico','Endereço não informado','REMOTO'),(13,'teste de mesa 1 nao excluir ate 2 dias antes','isso é somente um teste para ver se o projeto funfa','Londrina','PR','2026-08-16 13:30:00',100.00,'ABERTO',1,5,'','senai celso charuri n 67 ','PRESENCIAL'),(14,'teste de mesa 2 excluir depois da data','esse é outro teste para fins educacionais','Londrina','PR','2026-08-19 19:34:00',100.00,'ABERTO',1,5,'','Endereço não informado','REMOTO'),(15,'preciso de um dev front-end','so para fazer uma tela de login e cadastro.','Atalaia','AL','2026-08-05 20:03:00',5000.00,'ABERTO',8,6,'','Rua Servula Assumção 844','REMOTO');
+INSERT INTO `trabalho` VALUES (1,'Pintura de sala e corredor','Pintura de parede de sala de estar e corredor, aproximadamente 25m². Tinta já comprada.','Londrina','PR','2026-08-15 09:00:00',220.00,'CONCLUIDO',1,4,'Pintura','Rua das Flores, 123','PRESENCIAL',1),(2,'Instalação de tomadas','Instalação de 4 tomadas novas em escritório residencial.','Londrina','PR','2026-08-15 14:00:00',150.00,'CONCLUIDO',2,3,'Eletricista','Rua das Palmeiras, 45','PRESENCIAL',1),(3,'Montagem de estante de livros','Montagem de estante grande comprada em loja online, com 5 prateleiras.','Curitiba','PR','2026-08-16 10:00:00',90.00,'CONCLUIDO',3,2,'Marcenaria, Montagem de móveis','Av. Sete de Setembro, 456','PRESENCIAL',1),(4,'Aula particular de inglês','Aulas de reforço de inglês para adolescente, nível básico, 1 sessão.','São Paulo','SP','2026-08-16 18:00:00',80.00,'ABERTO',4,2,'Idiomas','Rua Augusta, 789','REMOTO',1),(5,'Design de logotipo para loja','Criação de identidade visual (logo + paleta de cores) para pequena loja.','São Paulo','SP','2026-08-17 11:00:00',380.00,'CONCLUIDO',4,8,'Design Gráfico','Endereço não informado','REMOTO',1),(6,'Reparo de vazamento no banheiro','Vazamento na conexão da caixa acoplada, precisa de troca de peça.','Curitiba','PR','2026-08-17 15:30:00',130.00,'CONCLUIDO',3,2,'encanamento','Av. Sete de Setembro, 456','PRESENCIAL',1),(7,'Limpeza pós-festa','Limpeza geral de salão de festas após evento, área de 80m².','Londrina','PR','2026-08-18 13:00:00',260.00,'ABERTO',1,5,'Limpeza','Rua das Flores, 123','PRESENCIAL',1),(8,'Pintura de fachada','Pintura externa de fachada de casa térrea, aproximadamente 60m².','Londrina','PR','2026-08-18 09:00:00',600.00,'CONCLUIDO',2,10,'Pintura','Rua das Palmeiras, 45','PRESENCIAL',1),(9,'Aula de reforço de matemática','Aula de reforço para vestibular, foco em geometria e funções.','São Paulo','SP','2026-08-19 19:00:00',70.00,'CONCLUIDO',4,2,'Educação, Matemática','Rua Augusta, 789','REMOTO',1),(10,'Instalação de chuveiro elétrico','Troca de chuveiro elétrico antigo por modelo novo já adquirido.','Curitiba','PR','2026-08-19 13:00:00',95.00,'ABERTO',3,1,'Eletricista','Av. Sete de Setembro, 456','PRESENCIAL',1),(11,'Montagem de guarda-roupa casal','Montagem de guarda-roupa de casal com espelho, 6 portas.','Londrina','PR','2026-08-20 10:00:00',180.00,'CONCLUIDO',1,3,'Marcenaria, Montagem de móveis','Rua das Flores, 123','PRESENCIAL',1),(12,'Revisão de identidade visual','Ajustes em logotipo existente e criação de variações para redes sociais.','São Paulo','SP','2026-08-20 16:00:00',200.00,'ABERTO',4,4,'Design Gráfico','Endereço não informado','REMOTO',1),(13,'teste de mesa 1 nao excluir ate 2 dias antes','isso é somente um teste para ver se o projeto funfa','Londrina','PR','2026-08-16 13:30:00',100.00,'ABERTO',1,5,'','senai celso charuri n 67 ','PRESENCIAL',1),(14,'teste de mesa 2 excluir depois da data','esse é outro teste para fins educacionais','Londrina','PR','2026-08-19 19:34:00',100.00,'ABERTO',1,5,'','Endereço não informado','REMOTO',1),(15,'preciso de um dev front-end','so para fazer uma tela de login e cadastro.','Atalaia','AL','2026-08-05 20:03:00',5000.00,'ABERTO',8,6,'','Rua Servula Assumção 844','REMOTO',1);
 /*!40000 ALTER TABLE `trabalho` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -161,4 +192,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-08-09 22:15:05
+-- Dump completed on 2026-08-10 20:47:27

@@ -101,7 +101,7 @@ public class CandidaturaRepository {
         try {
             Connection conn = Conexao.conectar();
             // Faz JOIN com trabalho para buscar o titulo e valor também
-            PreparedStatement stmt = conn.prepareStatement("SELECT c.*, t.titulo, t.valor, t.cidade, t.estado, t.endereco FROM candidatura c JOIN trabalho t ON c.trabalho_id = t.id WHERE c.trabalhador_id = ?");
+            PreparedStatement stmt = conn.prepareStatement("SELECT c.*, t.titulo, t.valor, t.cidade, t.estado, t.endereco, t.data_servico FROM candidatura c JOIN trabalho t ON c.trabalho_id = t.id WHERE c.trabalhador_id = ?");
             stmt.setLong(1, trabalhadorId);
             ResultSet rs = stmt.executeQuery();
 
