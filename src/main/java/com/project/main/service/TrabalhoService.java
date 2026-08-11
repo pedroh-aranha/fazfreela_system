@@ -79,6 +79,18 @@ public class TrabalhoService {
         return repository.listar();
     }
 
+    /**
+     * Lista apenas trabalhos ABERTOS que NÃO pertencem ao usuário informado.
+     * Usado para evitar que o criador do anúncio veja o próprio trabalho na lista pública.
+     */
+    public List<TrabalhoBean> listarParaOutros(Long contratanteIdExcluir) {
+        return repository.listar().stream()
+                .filter(t -> t.getContratante() == null
+                          || t.getContratante().getId() == null
+                          || !t.getContratante().getId().equals(contratanteIdExcluir))
+                .toList();
+    }
+
     public List<TrabalhoBean> listarMeusTrabalhos(Long idContratante) {
         return repository.listarPorContratante(idContratante);
     }
