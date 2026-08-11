@@ -33,9 +33,14 @@ public class AvaliacaoRepository {
 
     public List<AvaliacaoBean> listarPorAvaliado(Long avaliadoId) {
         List<AvaliacaoBean> avaliacoes = new ArrayList<>();
-        try {
-            Connection conn = Conexao.conectar();
-            PreparedStatement stmt = conn.prepareStatement("SELECT * FROM avaliacao WHERE avaliado_id = ?");
+
+        try (Connection conn = Conexao.conectar();
+             PreparedStatement stmt = conn.prepareStatement("SELECT a.*, t.titulo AS trabalho_titulo, u.nome AS avaliador_nome " +
+                     "FROM avaliacao a " +
+                     "LEFT JOIN trabalho t ON a.trabalho_id = t.id " +
+                     "LEFT JOIN usuario u ON a.avaliador_id = u.id " +
+                     "WHERE a.avaliado_id = ?")) {
+
             stmt.setLong(1, avaliadoId);
             ResultSet rs = stmt.executeQuery();
 
@@ -44,21 +49,21 @@ public class AvaliacaoRepository {
                 avaliacao.setId(rs.getLong("id"));
                 avaliacao.setNota(rs.getInt("nota"));
                 avaliacao.setComentario(rs.getString("comentario"));
-                
+
                 TrabalhoBean trabalho = new TrabalhoBean();
                 trabalho.setId(rs.getLong("trabalho_id"));
                 trabalho.setTitulo(rs.getString("trabalho_titulo"));
                 avaliacao.setTrabalho(trabalho);
-                
+
                 UsuarioBean avaliador = new UsuarioBean();
                 avaliador.setId(rs.getLong("avaliador_id"));
                 avaliador.setNome(rs.getString("avaliador_nome"));
                 avaliacao.setAvaliador(avaliador);
-                
+
                 UsuarioBean avaliado = new UsuarioBean();
                 avaliado.setId(rs.getLong("avaliado_id"));
                 avaliacao.setAvaliado(avaliado);
-                
+
                 avaliacoes.add(avaliacao);
             }
         } catch (SQLException e) {

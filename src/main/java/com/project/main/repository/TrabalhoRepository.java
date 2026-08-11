@@ -27,6 +27,10 @@ public class TrabalhoRepository {
             try (PreparedStatement stmt = conn.prepareStatement("ALTER TABLE trabalho DROP COLUMN prazo_dias")) {
                 stmt.executeUpdate();
             } catch (SQLException e) { System.out.println("Aviso prazo_dias: " + e.getMessage()); }
+
+            try (PreparedStatement stmt = conn.prepareStatement("ALTER TABLE trabalho MODIFY COLUMN habilidades_exigidas VARCHAR(255) DEFAULT NULL")) {
+                stmt.executeUpdate();
+            } catch (SQLException e) { System.out.println("Aviso habilidades_exigidas: " + e.getMessage()); }
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -56,7 +60,7 @@ public class TrabalhoRepository {
             stmt.setString(8, trabalho.getHabilidadesExigidas());
             stmt.setString(9, trabalho.getStatus());
             stmt.setLong(10, trabalho.getContratante().getId());
-            stmt.setString(11, trabalho.getEndereco());
+            stmt.setString(11, trabalho.getEndereco() != null ? trabalho.getEndereco() : "");
             stmt.setInt(12, trabalho.getVagas());
 
             stmt.executeUpdate();
@@ -151,7 +155,7 @@ public class TrabalhoRepository {
             stmt.setString(8, trabalho.getHabilidadesExigidas());
             stmt.setString(9, trabalho.getStatus());
             stmt.setLong(10, trabalho.getContratante().getId());
-            stmt.setString(11, trabalho.getEndereco());
+            stmt.setString(11, trabalho.getEndereco() != null ? trabalho.getEndereco() : "");
             stmt.setInt(12, trabalho.getVagas());
             stmt.setLong(13, trabalho.getId());
 

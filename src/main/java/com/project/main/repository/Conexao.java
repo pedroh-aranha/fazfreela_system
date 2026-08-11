@@ -14,9 +14,9 @@ import java.sql.SQLException;
  */
 public class Conexao {
     
-    public static final String url = "jdbc:mysql://localhost:3307/fazfreela";
+    public static final String url = "jdbc:mysql://localhost:3306/fazfreela";
     public static final String user = "root";
-    public static final String senha = "@Pedro318";
+    public static final String senha = "@Peranha318";
     private static Connection conn = null;
     
     private Conexao(){
