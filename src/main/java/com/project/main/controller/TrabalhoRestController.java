@@ -23,8 +23,9 @@ public class TrabalhoRestController {
     }
 
     @GetMapping
-    public List<TrabalhoBean> listar() {
-        return service.listar();
+    public List<TrabalhoBean> listar(@RequestHeader("Authorization") String authHeader) {
+        UsuarioBean user = tokenService.extrairClaim(authHeader.replace("Bearer ", ""));
+        return service.listarParaOutros(user.getId());
     }
 
     @GetMapping("/meus")

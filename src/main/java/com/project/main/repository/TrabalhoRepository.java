@@ -39,7 +39,9 @@ public class TrabalhoRepository {
     public void criar(TrabalhoBean trabalho) {
         try {
             Connection conn = Conexao.conectar();
-            PreparedStatement stmt = conn.prepareStatement("INSERT INTO trabalho (titulo, descricao, cidade, estado, data_servico, valor, horas_jornada, habilidades_exigidas, status, contratante_id, endereco, vagas) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            PreparedStatement stmt = conn.prepareStatement(
+                "INSERT INTO trabalho (titulo, descricao, cidade, estado, data_servico, valor, horas_jornada, habilidades_exigidas, status, contratante_id, endereco, vagas, modalidade) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
 
             stmt.setString(1, trabalho.getTitulo());
             stmt.setString(2, trabalho.getDescricao());
@@ -62,6 +64,7 @@ public class TrabalhoRepository {
             stmt.setLong(10, trabalho.getContratante().getId());
             stmt.setString(11, trabalho.getEndereco() != null ? trabalho.getEndereco() : "");
             stmt.setInt(12, trabalho.getVagas());
+            stmt.setString(13, trabalho.getModalidade() != null ? trabalho.getModalidade() : "PRESENCIAL");
 
             stmt.executeUpdate();
         } catch (SQLException e) {
@@ -77,6 +80,7 @@ public class TrabalhoRepository {
         t.setEndereco(rs.getString("endereco"));
         t.setCidade(rs.getString("cidade"));
         t.setEstado(rs.getString("estado"));
+        t.setModalidade(rs.getString("modalidade"));
         if (rs.getTimestamp("data_servico") != null) {
             t.setDataServico(rs.getTimestamp("data_servico").toLocalDateTime());
         }
@@ -136,7 +140,10 @@ public class TrabalhoRepository {
     public void editar(TrabalhoBean trabalho) {
         try {
             Connection conn = Conexao.conectar();
-            PreparedStatement stmt = conn.prepareStatement("UPDATE trabalho SET titulo = ?, descricao = ?, cidade = ?, estado = ?, data_servico = ?, valor = ?, horas_jornada = ?, habilidades_exigidas = ?, status = ?, contratante_id = ?, endereco = ?, vagas = ? WHERE id = ?");
+            PreparedStatement stmt = conn.prepareStatement(
+                "UPDATE trabalho SET titulo = ?, descricao = ?, cidade = ?, estado = ?, data_servico = ?, " +
+                "valor = ?, horas_jornada = ?, habilidades_exigidas = ?, status = ?, contratante_id = ?, " +
+                "endereco = ?, vagas = ?, modalidade = ? WHERE id = ?");
             stmt.setString(1, trabalho.getTitulo());
             stmt.setString(2, trabalho.getDescricao());
             stmt.setString(3, trabalho.getCidade());
@@ -157,7 +164,8 @@ public class TrabalhoRepository {
             stmt.setLong(10, trabalho.getContratante().getId());
             stmt.setString(11, trabalho.getEndereco() != null ? trabalho.getEndereco() : "");
             stmt.setInt(12, trabalho.getVagas());
-            stmt.setLong(13, trabalho.getId());
+            stmt.setString(13, trabalho.getModalidade() != null ? trabalho.getModalidade() : "PRESENCIAL");
+            stmt.setLong(14, trabalho.getId());
 
             stmt.executeUpdate();
         } catch (SQLException e) {
