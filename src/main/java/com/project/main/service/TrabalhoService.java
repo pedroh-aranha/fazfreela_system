@@ -151,13 +151,6 @@ public class TrabalhoService {
                     "Um trabalho em andamento não pode voltar para o status ABERTO.");
         }
 
-        com.project.main.model.UsuarioBean trabalhadorAprovado = candidaturaRepository.buscarTrabalhadorAprovado(trabalhoId);
-        if (trabalhadorAprovado == null || !trabalhadorAprovado.getId().equals(userDoTokenId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Você não é o trabalhador aprovado neste trabalho.");
-        }
-
-        candidaturaRepository.reverterCandidaturaAprovada(trabalhoId);
-        repository.atualizarStatus(trabalhoId, "ABERTO");
         // Regra: CONCLUIDO não pode mudar de status
         if ("CONCLUIDO".equals(statusAtual)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,

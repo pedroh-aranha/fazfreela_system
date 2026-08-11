@@ -22,10 +22,11 @@ public class TrabalhoRepository {
             Connection conn = Conexao.conectar();
             try (PreparedStatement stmt = conn.prepareStatement("ALTER TABLE trabalho ADD COLUMN vagas INT NOT NULL DEFAULT 1")) {
                 stmt.executeUpdate();
-            } catch (SQLException ignored) {}
+            } catch (SQLException e) { System.out.println("Aviso vagas: " + e.getMessage()); }
+            
             try (PreparedStatement stmt = conn.prepareStatement("ALTER TABLE trabalho DROP COLUMN prazo_dias")) {
                 stmt.executeUpdate();
-            } catch (SQLException ignored) {}
+            } catch (SQLException e) { System.out.println("Aviso prazo_dias: " + e.getMessage()); }
         } catch (Exception e) {
             e.printStackTrace();
         }
