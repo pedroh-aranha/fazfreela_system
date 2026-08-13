@@ -173,6 +173,21 @@ class UsuarioServiceCadastroTest {
     }
 
     // -------------------------------------------------------
+    // CENÁRIO 9.1: Senha muito curta
+    // -------------------------------------------------------
+    @Test
+    @DisplayName("Cadastro com senha com menos de 6 caracteres deve retornar 400")
+    void deveRetornarErroQuandoSenhaForMuitoCurta() {
+        userValido.setSenha("12345"); // 5 caracteres
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> usuarioService.register(userValido));
+
+        assertEquals(400, ex.getStatusCode().value());
+        assertTrue(ex.getReason().contains("A senha deve ter no mínimo 6 caracteres"));
+    }
+
+    // -------------------------------------------------------
     // CENÁRIO 10: E-mail já cadastrado
     // -------------------------------------------------------
     @Test

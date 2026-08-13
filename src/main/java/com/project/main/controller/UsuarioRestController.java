@@ -60,10 +60,29 @@ public class UsuarioRestController {
 
         perfilAtual.setCidade(updateReq.getCidade());
         perfilAtual.setEstado(updateReq.getEstado());
+        
+        validarHabilidadesDuplicadas(updateReq.getHabilidades());
         perfilAtual.setHabilidades(updateReq.getHabilidades());
+        
         perfilAtual.setPretensaoValorHora(updateReq.getPretensaoValorHora());
 
         userRepository.atualizarPerfil(perfilAtual);
         return "Perfil atualizado com sucesso";
+    }
+
+    private void validarHabilidadesDuplicadas(String habilidades) {
+        if (habilidades == null || habilidades.isBlank()) {
+            return;
+        }
+        String[] habs = habilidades.split(",");
+        java.util.Set<String> set = new java.util.HashSet<>();
+        for (String h : habs) {
+            String clean = h.trim().toLowerCase();
+            if (!clean.isEmpty()) {
+                if (!set.add(clean)) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A habilidade '" + h.trim() + "' foi inserida mais de uma vez. Não é permitido adicionar habilidades duplicadas.");
+                }
+            }
+        }
     }
 }

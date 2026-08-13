@@ -34,11 +34,32 @@ public class UsuarioService {
         if (user.getSenha() == null || user.getSenha().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Senha não preenchida.");
         }
+        if (user.getSenha().trim().length() < 6) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A senha deve ter no mínimo 6 caracteres.");
+        }
         if (repository.emailJaExiste(user.getEmail())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "E-mail já cadastrado.");
         }
+        if (isDominioInvalido(user.getEmail())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Domínio de e-mail inválido. Verifique se você digitou corretamente.");
+        }
 
         repository.register(user);
+    }
+
+    private boolean isDominioInvalido(String email) {
+        if (email == null || !email.contains("@")) return true;
+        
+        String dominio = email.substring(email.indexOf('@') + 1).toLowerCase();
+        
+        java.util.Set<String> dominiosBloqueados = java.util.Set.of(
+            "gmmail.com", "gamil.com", "gmal.com", "gmai.com", "gmil.com", 
+            "hotmal.com", "hormail.com", "hotmai.com", "hotmil.com",
+            "outlok.com", "outloo.com", "oulook.com",
+            "yaho.com", "yahoo.com.b", "bol.com.b", "uol.com.b"
+        );
+        
+        return dominiosBloqueados.contains(dominio);
     }
 
     public String login(UserRequestBean user) {
